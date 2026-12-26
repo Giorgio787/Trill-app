@@ -1,9 +1,6 @@
 export default async function handler(req, res) {
-  const { q } = req.query;
-
-  if (!q) {
-    return res.status(400).json({ error: 'Paramètre de recherche q manquant' });
-  }
+  const { q, limit = '18' } = req.query;
+  const safeLimit = Math.min(Math.max(parseInt(limit, 10) || 18, 1), 30);
 
   const clientId = process.env.SPOTIFY_CLIENT_ID;
   const clientSecret = process.env.SPOTIFY_CLIENT_SECRET;
@@ -36,26 +33,27 @@ export default async function handler(req, res) {
       return res.status(500).json({ error: 'Impossible de récupérer le token Spotify', details: tokenData });
     }
 
-    const searchResponse = await fetch(
-      `https://api.spotify.com/v1/search?q=${encodeURIComponent(q)}&type=track,album&limit=10`,
-      {
-        headers: {
-          Authorization: `Bearer ${tokenData.access_token}`,
-        },
-      }
-    );
+    const endpoint = q
+      ? `https://api.spotify.com/v1/search?q=${encodeURIComponent(q)}&type=album&limit=${safeLimit}`
+      : `https://api.spotify.com/v1/browse/new-releases?limit=${safeLimit}`;
 
-    const searchText = await searchResponse.text();
-    let searchData;
+    const spotifyResponse = await fetch(endpoint, {
+      headers: {
+        Authorization: `Bearer ${tokenData.access_token}`,
+      },
+    });
+
+    const rawText = await spotifyResponse.text();
+    let data;
     try {
-      searchData = JSON.parse(searchText);
+      data = JSON.parse(rawText);
     } catch {
-      return res.status(502).json({ error: 'Réponse invalide de Spotify (search)', details: searchText });
+      return res.status(502).json({ error: 'Réponse invalide de Spotify', details: rawText });
     }
 
-    return res.status(searchResponse.status).json(searchData);
+    const albums = q ? (data.albums?.items || []) : (data.albums?.items || []);
+    return res.status(spotifyResponse.status).json({ albums });
   } catch (error) {
     return res.status(500).json({ error: error.message });
   }
 }
-
