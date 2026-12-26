@@ -96,14 +96,11 @@
     }
 
     .tabs {
-      display: none;
+      display: flex;
       justify-content: center;
+      flex-wrap: wrap;
       gap: 0.5rem;
       margin-bottom: 1.5rem;
-    }
-
-    .tabs.visible {
-      display: flex;
     }
 
     .tab {
@@ -148,7 +145,6 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 0.85rem;
-      text-decoration: none;
       color: inherit;
       transition: background 0.2s, transform 0.2s, border-color 0.2s;
     }
@@ -159,13 +155,18 @@
       transform: translateY(-3px);
     }
 
+    .cover-link {
+      display: block;
+      margin-bottom: 0.75rem;
+    }
+
     .cover {
       width: 100%;
       aspect-ratio: 1 / 1;
       object-fit: cover;
       border-radius: 8px;
-      margin-bottom: 0.75rem;
       background: #27272a;
+      display: block;
     }
 
     .title {
@@ -187,12 +188,38 @@
       text-overflow: ellipsis;
     }
 
-    .meta {
+    .card-actions {
       margin-top: auto;
-      padding-top: 0.6rem;
+      padding-top: 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .meta-link {
       font-size: 0.75rem;
       color: var(--accent);
       font-weight: 600;
+      text-decoration: none;
+    }
+
+    .fav-btn {
+      padding: 0.35rem 0.65rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .fav-btn.saved {
+      background: rgba(29, 185, 84, 0.16);
+      border-color: var(--accent);
+      color: var(--accent-hover);
     }
 
     @media (max-width: 520px) {
@@ -224,6 +251,7 @@
     <div class="tabs" id="tabs">
       <button type="button" class="tab active" data-tab="tracks">Titres</button>
       <button type="button" class="tab" data-tab="albums">Albums</button>
+      <button type="button" class="tab" data-tab="favorites" id="fav-tab">Favoris (0)</button>
     </div>
 
     <div id="status" class="status"></div>
@@ -231,46 +259,109 @@
   </div>
 
   <script>
+    const STORAGE_KEY = 'trill_favorites_v1';
     const form = document.getElementById('search-form');
     const results = document.getElementById('results');
     const statusEl = document.getElementById('status');
-    const tabsEl = document.getElementById('tabs');
+    const favTabBtn = document.getElementById('fav-tab');
     const tabButtons = document.querySelectorAll('.tab');
 
     let lastData = { tracks: [], albums: [] };
     let currentTab = 'tracks';
+    let favorites = loadFavorites();
+
+    function loadFavorites() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      } catch {
+        return [];
+      }
+    }
+
+    function saveFavorites() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(favorites));
+      favTabBtn.textContent = `Favoris (${favorites.length})`;
+    }
+
+    function isFavorite(id) {
+      return favorites.some(item => item.id === id);
+    }
+
+    function toggleFavorite(entry) {
+      if (isFavorite(entry.id)) {
+        favorites = favorites.filter(item => item.id !== entry.id);
+      } else {
+        favorites.unshift(entry);
+      }
+      saveFavorites();
+      render();
+    }
+
+    function normalizeItem(item, kind) {
+      const image = kind === 'track'
+        ? item.album?.images?.[0]?.url
+        : item.images?.[0]?.url;
+      const artists = (item.artists || []).map(a => a.name).join(', ');
+      const year = kind === 'album' && item.release_date ? ` · ${item.release_date.slice(0, 4)}` : '';
+      return {
+        id: `${kind}:${item.id}`,
+        kind,
+        name: item.name,
+        subtitle: `${artists}${year}`,
+        image: image || '',
+        url: item.external_urls?.spotify || '#'
+      };
+    }
 
     function render() {
-      const items = lastData[currentTab] || [];
+      let entries = [];
+      if (currentTab === 'favorites') {
+        entries = favorites;
+      } else {
+        const kind = currentTab === 'tracks' ? 'track' : 'album';
+        entries = (lastData[currentTab] || []).map(item => normalizeItem(item, kind));
+      }
+
       results.innerHTML = '';
 
-      if (items.length === 0) {
+      if (entries.length === 0) {
         statusEl.className = 'status';
-        statusEl.textContent = currentTab === 'tracks' ? 'Aucun titre trouvé.' : 'Aucun album trouvé.';
+        if (currentTab === 'favorites') {
+          statusEl.textContent = 'Aucun favori enregistré pour le moment.';
+        } else {
+          statusEl.textContent = currentTab === 'tracks' ? 'Aucun titre trouvé.' : 'Aucun album trouvé.';
+        }
         return;
       }
 
       statusEl.textContent = '';
 
-      results.innerHTML = items.map(item => {
-        const image = currentTab === 'tracks'
-          ? item.album?.images?.[0]?.url
-          : item.images?.[0]?.url;
-        const artists = (item.artists || []).map(a => a.name).join(', ');
-        const url = item.external_urls?.spotify || '#';
-        const year = currentTab === 'albums' && item.release_date
-          ? ` · ${item.release_date.slice(0, 4)}`
-          : '';
-
+      results.innerHTML = entries.map(entry => {
+        const saved = isFavorite(entry.id);
         return `
-          <a class="card" href="${url}" target="_blank" rel="noopener noreferrer">
-            ${image ? `<img class="cover" src="${image}" alt="${item.name.replace(/"/g, '&quot;')}" loading="lazy" />` : '<div class="cover"></div>'}
-            <div class="title">${item.name}</div>
-            <div class="artist">${artists}${year}</div>
-            <div class="meta">Ouvrir sur Spotify →</div>
-          </a>
+          <article class="card">
+            <a class="cover-link" href="${entry.url}" target="_blank" rel="noopener noreferrer">
+              ${entry.image ? `<img class="cover" src="${entry.image}" alt="${entry.name.replace(/"/g, '&quot;')}" loading="lazy" />` : '<div class="cover"></div>'}
+            </a>
+            <div class="title">${entry.name}</div>
+            <div class="artist">${entry.subtitle}</div>
+            <div class="card-actions">
+              <a class="meta-link" href="${entry.url}" target="_blank" rel="noopener noreferrer">Spotify →</a>
+              <button type="button" class="fav-btn ${saved ? 'saved' : ''}" data-fav-id="${entry.id}">
+                ${saved ? '★ Sauvé' : '☆ Favori'}
+              </button>
+            </div>
+          </article>
         `;
       }).join('');
+
+      results.querySelectorAll('.fav-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.favId;
+          const entry = entries.find(e => e.id === id);
+          if (entry) toggleFavorite(entry);
+        });
+      });
     }
 
     tabButtons.forEach(btn => {
@@ -287,8 +378,12 @@
       const q = document.getElementById('query').value.trim();
       if (!q) return;
 
+      if (currentTab === 'favorites') {
+        currentTab = 'tracks';
+        tabButtons.forEach(b => b.classList.toggle('active', b.dataset.tab === 'tracks'));
+      }
+
       results.innerHTML = '';
-      tabsEl.classList.remove('visible');
       statusEl.className = 'status';
       statusEl.textContent = 'Recherche en cours…';
 
@@ -307,13 +402,15 @@
           albums: data.albums?.items || []
         };
 
-        tabsEl.classList.add('visible');
         render();
       } catch (err) {
         statusEl.className = 'status error';
         statusEl.textContent = `Erreur réseau : ${err.message}`;
       }
     });
+
+    saveFavorites();
+    render();
   </script>
 </body>
 </html>
