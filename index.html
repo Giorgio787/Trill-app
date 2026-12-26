@@ -6,17 +6,16 @@
   <title>Trill — Top albums récents</title>
   <style>
     :root {
-      --bg: #070612;
-      --bg-elevated: #0e0b24;
-      --surface: #130f2e;
-      --surface-hover: #1c1642;
-      --border: #2a215c;
-      --text: #f3f1ff;
-      --muted: #a69ec9;
-      --accent: #7c5cff;
-      --accent-hover: #9378ff;
-      --accent-soft: rgba(124, 92, 255, 0.18);
-      --gold: #fbbf24;
+      --bg: #030712;
+      --bg-elevated: #071124;
+      --surface: #0b172d;
+      --surface-hover: #102242;
+      --border: #172c52;
+      --text: #eef4ff;
+      --muted: #8ea4c8;
+      --accent: #3b82f6;
+      --accent-hover: #60a5fa;
+      --gold: #f59e0b;
     }
 
     * {
@@ -28,8 +27,8 @@
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background:
-        radial-gradient(circle at 18% 0%, rgba(76, 52, 196, 0.28), transparent 45%),
-        radial-gradient(circle at 85% 12%, rgba(124, 92, 255, 0.20), transparent 40%),
+        radial-gradient(circle at 15% 0%, rgba(15, 45, 105, 0.42), transparent 46%),
+        radial-gradient(circle at 88% 8%, rgba(29, 78, 216, 0.16), transparent 40%),
         var(--bg);
       color: var(--text);
       min-height: 100vh;
@@ -53,18 +52,16 @@
     }
 
     .brand h1 {
-      font-size: 2.1rem;
+      font-size: 2.15rem;
       font-weight: 850;
       letter-spacing: -0.04em;
-      background: linear-gradient(135deg, #ffffff 0%, #b8a6ff 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      color: #f8fbff;
     }
 
     .brand p {
       color: var(--muted);
       font-size: 0.92rem;
-      margin-top: 0.2rem;
+      margin-top: 0.25rem;
     }
 
     .account-box {
@@ -110,7 +107,7 @@
     .btn.primary {
       background: var(--accent);
       border-color: var(--accent);
-      color: #0b071d;
+      color: #030712;
     }
 
     .btn.primary:hover {
@@ -169,9 +166,9 @@
       position: absolute;
       top: 1.2rem;
       left: 1.2rem;
-      background: rgba(7, 6, 18, 0.82);
-      border: 1px solid rgba(147, 120, 255, 0.45);
-      color: #fff;
+      background: rgba(3, 7, 18, 0.84);
+      border: 1px solid rgba(96, 165, 250, 0.45);
+      color: #f8fbff;
       font-size: 0.78rem;
       font-weight: 700;
       padding: 0.22rem 0.55rem;
@@ -179,13 +176,25 @@
       backdrop-filter: blur(6px);
     }
 
-    .cover {
+    .cover-wrap {
       width: 100%;
       aspect-ratio: 1 / 1;
-      object-fit: cover;
       border-radius: 10px;
-      background: var(--bg-elevated);
+      overflow: hidden;
+      background: linear-gradient(145deg, #071329, #0e2347);
       margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    .cover {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
 
     .title {
@@ -225,11 +234,10 @@
       color: var(--muted);
     }
 
-    /* Modale de notation et d'avis */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(5, 4, 14, 0.78);
+      background: rgba(2, 6, 15, 0.82);
       backdrop-filter: blur(8px);
       display: none;
       align-items: center;
@@ -266,6 +274,7 @@
       border-radius: 12px;
       object-fit: cover;
       flex-shrink: 0;
+      background: var(--surface);
     }
 
     .modal-head h2 {
@@ -289,7 +298,7 @@
       background: transparent;
       border: none;
       cursor: pointer;
-      color: #493f7d;
+      color: #1e355c;
       transition: transform 0.12s ease, color 0.12s ease;
     }
 
@@ -352,7 +361,7 @@
 
     .review-author {
       font-weight: 700;
-      color: #d6ccff;
+      color: #93c5fd;
     }
 
     .review-text {
@@ -376,7 +385,7 @@
     </header>
 
     <div class="section-bar">
-      <div class="section-title" id="section-title">Dernières sorties (triées par notes Trill)</div>
+      <div class="section-title">Dernières sorties (triées par notes Trill)</div>
       <button type="button" class="btn" id="refresh-btn">Actualiser le top</button>
     </div>
 
@@ -459,8 +468,7 @@
     }
 
     function initUser() {
-      const saved = localStorage.getItem(USER_KEY) || '';
-      usernameInput.value = saved;
+      usernameInput.value = localStorage.getItem(USER_KEY) || '';
     }
 
     saveUserBtn.addEventListener('click', () => {
@@ -470,6 +478,16 @@
       saveUserBtn.textContent = 'Enregistré';
       setTimeout(() => { saveUserBtn.textContent = 'Compte'; }, 1200);
     });
+
+    function getCoverUrl(album) {
+      return (
+        album.cover_url ||
+        album.images?.[0]?.url ||
+        album.images?.[1]?.url ||
+        album.images?.[2]?.url ||
+        ''
+      );
+    }
 
     function getAlbumStats(albumId) {
       const all = loadReviews();
@@ -491,13 +509,17 @@
 
       resultsEl.innerHTML = sorted.map((album, idx) => {
         const stats = getAlbumStats(album.id);
-        const cover = album.images?.[0]?.url || '';
+        const cover = getCoverUrl(album);
         const artists = (album.artists || []).map(a => a.name).join(', ');
 
         return `
           <article class="card" data-id="${album.id}">
             <span class="rank">#${idx + 1}</span>
-            <img class="cover" src="${cover}" alt="${album.name.replace(/"/g, '&quot;')}" loading="lazy" />
+            <div class="cover-wrap">
+              ${cover
+                ? `<img class="cover" src="${cover}" alt="${album.name.replace(/"/g, '&quot;')}" loading="lazy" onerror="this.parentElement.textContent='Pochette indisponible'" />`
+                : 'Pochette indisponible'}
+            </div>
             <div class="title">${album.name}</div>
             <div class="artist">${artists}</div>
             <div class="card-footer">
@@ -542,7 +564,9 @@
 
     function openModal(album) {
       selectedAlbum = album;
-      modalCover.src = album.images?.[0]?.url || '';
+      const cover = getCoverUrl(album);
+      modalCover.src = cover;
+      modalCover.style.display = cover ? 'block' : 'none';
       modalTitle.textContent = album.name;
       modalArtist.textContent = (album.artists || []).map(a => a.name).join(', ');
       modalSpotifyLink.href = album.external_urls?.spotify || '#';
@@ -602,7 +626,7 @@
       resultsEl.innerHTML = '';
 
       try {
-        const res = await fetch('/api/spotify?limit=18');
+        const res = await fetch('/api/spotify?limit=18&market=FR');
         const data = await res.json();
         if (!res.ok) {
           statusEl.className = 'status error';
