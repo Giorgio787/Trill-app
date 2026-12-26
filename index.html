@@ -5,119 +5,315 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Trill</title>
   <style>
+    :root {
+      --bg: #09090b;
+      --surface: #141417;
+      --surface-hover: #1e1e24;
+      --border: #27272a;
+      --text: #fafafa;
+      --muted: #a1a1aa;
+      --accent: #1db954;
+      --accent-hover: #1ed760;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: #0a0a0a;
-      color: #f5f5f5;
-      margin: 0;
-      padding: 2rem;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 2rem 1rem 4rem;
     }
+
     .container {
-      max-width: 720px;
+      max-width: 960px;
       margin: 0 auto;
     }
-    h1 {
-      margin-bottom: 1.5rem;
-      font-size: 2rem;
+
+    header {
+      text-align: center;
+      margin: 2rem 0 2rem;
     }
+
+    h1 {
+      font-size: 2.5rem;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      margin-bottom: 0.4rem;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
     .search-bar {
       display: flex;
-      gap: 0.75rem;
-      margin-bottom: 2rem;
+      gap: 0.65rem;
+      max-width: 600px;
+      margin: 0 auto 2rem;
     }
+
     input {
       flex: 1;
-      padding: 0.85rem 1rem;
-      border-radius: 8px;
-      border: 1px solid #333;
-      background: #171717;
-      color: #fff;
+      padding: 0.9rem 1.2rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
       font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s;
     }
-    button {
-      padding: 0.85rem 1.5rem;
-      border-radius: 8px;
+
+    input:focus {
+      border-color: var(--accent);
+    }
+
+    button.primary {
+      padding: 0.9rem 1.5rem;
+      border-radius: 999px;
       border: none;
-      background: #1db954;
+      background: var(--accent);
       color: #000;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    button.primary:hover {
+      background: var(--accent-hover);
+    }
+
+    button.primary:active {
+      transform: scale(0.97);
+    }
+
+    .tabs {
+      display: none;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .tabs.visible {
+      display: flex;
+    }
+
+    .tab {
+      padding: 0.5rem 1.2rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.9rem;
       font-weight: 600;
       cursor: pointer;
+      transition: all 0.2s;
     }
+
+    .tab.active {
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+    }
+
+    .status {
+      text-align: center;
+      color: var(--muted);
+      margin-top: 2rem;
+      font-size: 0.95rem;
+    }
+
+    .status.error {
+      color: #f87171;
+    }
+
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-      gap: 1rem;
+      gap: 1.25rem;
     }
+
     .card {
-      background: #171717;
-      border: 1px solid #262626;
-      border-radius: 10px;
-      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.85rem;
+      text-decoration: none;
+      color: inherit;
+      transition: background 0.2s, transform 0.2s, border-color 0.2s;
     }
-    .card img {
+
+    .card:hover {
+      background: var(--surface-hover);
+      border-color: #3f3f46;
+      transform: translateY(-3px);
+    }
+
+    .cover {
       width: 100%;
-      border-radius: 6px;
-      margin-bottom: 0.5rem;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      border-radius: 8px;
+      margin-bottom: 0.75rem;
+      background: #27272a;
     }
+
     .title {
       font-weight: 600;
       font-size: 0.95rem;
+      line-height: 1.3;
+      margin-bottom: 0.25rem;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
     }
+
     .artist {
-      color: #a3a3a3;
+      color: var(--muted);
       font-size: 0.85rem;
-      margin-top: 0.25rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .meta {
+      margin-top: auto;
+      padding-top: 0.6rem;
+      font-size: 0.75rem;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    @media (max-width: 520px) {
+      h1 {
+        font-size: 2rem;
+      }
+      .search-bar {
+        flex-direction: column;
+      }
+      .grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.85rem;
+      }
     }
   </style>
 </head>
 <body>
   <div class="container">
-    <h1>Trill</h1>
+    <header>
+      <h1>Trill</h1>
+      <p class="subtitle">Recherche de morceaux et d’albums via Spotify</p>
+    </header>
+
     <form class="search-bar" id="search-form">
-      <input type="text" id="query" placeholder="Rechercher un morceau ou un album..." required />
-      <button type="submit">Rechercher</button>
+      <input type="text" id="query" placeholder="Artiste, morceau ou album…" required autocomplete="off" />
+      <button type="submit" class="primary">Rechercher</button>
     </form>
+
+    <div class="tabs" id="tabs">
+      <button type="button" class="tab active" data-tab="tracks">Titres</button>
+      <button type="button" class="tab" data-tab="albums">Albums</button>
+    </div>
+
+    <div id="status" class="status"></div>
     <div id="results" class="grid"></div>
   </div>
 
   <script>
     const form = document.getElementById('search-form');
     const results = document.getElementById('results');
+    const statusEl = document.getElementById('status');
+    const tabsEl = document.getElementById('tabs');
+    const tabButtons = document.querySelectorAll('.tab');
+
+    let lastData = { tracks: [], albums: [] };
+    let currentTab = 'tracks';
+
+    function render() {
+      const items = lastData[currentTab] || [];
+      results.innerHTML = '';
+
+      if (items.length === 0) {
+        statusEl.className = 'status';
+        statusEl.textContent = currentTab === 'tracks' ? 'Aucun titre trouvé.' : 'Aucun album trouvé.';
+        return;
+      }
+
+      statusEl.textContent = '';
+
+      results.innerHTML = items.map(item => {
+        const image = currentTab === 'tracks'
+          ? item.album?.images?.[0]?.url
+          : item.images?.[0]?.url;
+        const artists = (item.artists || []).map(a => a.name).join(', ');
+        const url = item.external_urls?.spotify || '#';
+        const year = currentTab === 'albums' && item.release_date
+          ? ` · ${item.release_date.slice(0, 4)}`
+          : '';
+
+        return `
+          <a class="card" href="${url}" target="_blank" rel="noopener noreferrer">
+            ${image ? `<img class="cover" src="${image}" alt="${item.name.replace(/"/g, '&quot;')}" loading="lazy" />` : '<div class="cover"></div>'}
+            <div class="title">${item.name}</div>
+            <div class="artist">${artists}${year}</div>
+            <div class="meta">Ouvrir sur Spotify →</div>
+          </a>
+        `;
+      }).join('');
+    }
+
+    tabButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        tabButtons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentTab = btn.dataset.tab;
+        render();
+      });
+    });
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const q = document.getElementById('query').value.trim();
       if (!q) return;
 
-      results.innerHTML = '<p>Recherche en cours...</p>';
+      results.innerHTML = '';
+      tabsEl.classList.remove('visible');
+      statusEl.className = 'status';
+      statusEl.textContent = 'Recherche en cours…';
 
       try {
         const res = await fetch(`/api/spotify?q=${encodeURIComponent(q)}`);
         const data = await res.json();
 
         if (!res.ok) {
-          results.innerHTML = `<p>Erreur : ${data.error || 'Échec de la recherche'}</p>`;
+          statusEl.className = 'status error';
+          statusEl.textContent = `Erreur : ${data.error || 'échec de la recherche'}`;
           return;
         }
 
-        const tracks = data.tracks?.items || [];
-        if (tracks.length === 0) {
-          results.innerHTML = '<p>Aucun résultat.</p>';
-          return;
-        }
+        lastData = {
+          tracks: data.tracks?.items || [],
+          albums: data.albums?.items || []
+        };
 
-        results.innerHTML = tracks.map(track => `
-          <div class="card">
-            ${track.album.images?.[0] ? `<img src="${track.album.images[0].url}" alt="${track.name}" />` : ''}
-            <div class="title">${track.name}</div>
-            <div class="artist">${track.artists.map(a => a.name).join(', ')}</div>
-          </div>
-        `).join('');
+        tabsEl.classList.add('visible');
+        render();
       } catch (err) {
-        results.innerHTML = `<p>Erreur réseau : ${err.message}</p>`;
+        statusEl.className = 'status error';
+        statusEl.textContent = `Erreur réseau : ${err.message}`;
       }
     });
   </script>
 </body>
 </html>
-
