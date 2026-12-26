@@ -3,17 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Trill</title>
+  <title>Trill — Top albums récents</title>
   <style>
     :root {
-      --bg: #09090b;
-      --surface: #141417;
-      --surface-hover: #1e1e24;
-      --border: #27272a;
-      --text: #fafafa;
-      --muted: #a1a1aa;
-      --accent: #1db954;
-      --accent-hover: #1ed760;
+      --bg: #070612;
+      --bg-elevated: #0e0b24;
+      --surface: #130f2e;
+      --surface-hover: #1c1642;
+      --border: #2a215c;
+      --text: #f3f1ff;
+      --muted: #a69ec9;
+      --accent: #7c5cff;
+      --accent-hover: #9378ff;
+      --accent-soft: rgba(124, 92, 255, 0.18);
+      --gold: #fbbf24;
     }
 
     * {
@@ -24,154 +27,170 @@
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
+      background:
+        radial-gradient(circle at 18% 0%, rgba(76, 52, 196, 0.28), transparent 45%),
+        radial-gradient(circle at 85% 12%, rgba(124, 92, 255, 0.20), transparent 40%),
+        var(--bg);
       color: var(--text);
       min-height: 100vh;
       padding: 2rem 1rem 4rem;
     }
 
     .container {
-      max-width: 960px;
+      max-width: 1040px;
       margin: 0 auto;
     }
 
     header {
-      text-align: center;
-      margin: 2rem 0 2rem;
-    }
-
-    h1 {
-      font-size: 2.5rem;
-      font-weight: 800;
-      letter-spacing: -0.04em;
-      margin-bottom: 0.4rem;
-    }
-
-    .subtitle {
-      color: var(--muted);
-      font-size: 0.95rem;
-    }
-
-    .search-bar {
       display: flex;
-      gap: 0.65rem;
-      max-width: 600px;
-      margin: 0 auto 2rem;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 2.25rem;
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border);
     }
 
-    input {
-      flex: 1;
-      padding: 0.9rem 1.2rem;
+    .brand h1 {
+      font-size: 2.1rem;
+      font-weight: 850;
+      letter-spacing: -0.04em;
+      background: linear-gradient(135deg, #ffffff 0%, #b8a6ff 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand p {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-top: 0.2rem;
+    }
+
+    .account-box {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.65rem;
+      border-radius: 999px;
+    }
+
+    .account-box input {
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 0.88rem;
+      width: 150px;
+      outline: none;
+    }
+
+    .btn {
+      padding: 0.55rem 1rem;
       border-radius: 999px;
       border: 1px solid var(--border);
-      background: var(--surface);
+      background: var(--bg-elevated);
       color: var(--text);
-      font-size: 1rem;
-      outline: none;
-      transition: border-color 0.2s;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
     }
 
-    input:focus {
+    .btn:hover {
+      background: var(--surface-hover);
       border-color: var(--accent);
     }
 
-    button.primary {
-      padding: 0.9rem 1.5rem;
-      border-radius: 999px;
-      border: none;
+    .btn.primary {
       background: var(--accent);
-      color: #000;
-      font-weight: 700;
-      font-size: 0.95rem;
-      cursor: pointer;
-      transition: background 0.2s, transform 0.1s;
+      border-color: var(--accent);
+      color: #0b071d;
     }
 
-    button.primary:hover {
+    .btn.primary:hover {
       background: var(--accent-hover);
     }
 
-    button.primary:active {
-      transform: scale(0.97);
-    }
-
-    .tabs {
+    .section-bar {
       display: flex;
-      justify-content: center;
+      align-items: center;
+      justify-content: space-between;
       flex-wrap: wrap;
-      gap: 0.5rem;
-      margin-bottom: 1.5rem;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
     }
 
-    .tab {
-      padding: 0.5rem 1.2rem;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: transparent;
-      color: var(--muted);
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-
-    .tab.active {
-      background: var(--text);
-      color: var(--bg);
-      border-color: var(--text);
+    .section-title {
+      font-size: 1.15rem;
+      font-weight: 700;
     }
 
     .status {
-      text-align: center;
       color: var(--muted);
-      margin-top: 2rem;
-      font-size: 0.95rem;
+      text-align: center;
+      padding: 2rem 0;
     }
 
     .status.error {
-      color: #f87171;
+      color: #fda4af;
     }
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-      gap: 1.25rem;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 1.2rem;
     }
 
     .card {
+      position: relative;
       display: flex;
       flex-direction: column;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 14px;
       padding: 0.85rem;
-      color: inherit;
-      transition: background 0.2s, transform 0.2s, border-color 0.2s;
+      cursor: pointer;
+      transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
     }
 
     .card:hover {
+      transform: translateY(-4px);
       background: var(--surface-hover);
-      border-color: #3f3f46;
-      transform: translateY(-3px);
+      border-color: var(--accent);
     }
 
-    .cover-link {
-      display: block;
-      margin-bottom: 0.75rem;
+    .rank {
+      position: absolute;
+      top: 1.2rem;
+      left: 1.2rem;
+      background: rgba(7, 6, 18, 0.82);
+      border: 1px solid rgba(147, 120, 255, 0.45);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.22rem 0.55rem;
+      border-radius: 999px;
+      backdrop-filter: blur(6px);
     }
 
     .cover {
       width: 100%;
       aspect-ratio: 1 / 1;
       object-fit: cover;
-      border-radius: 8px;
-      background: #27272a;
-      display: block;
+      border-radius: 10px;
+      background: var(--bg-elevated);
+      margin-bottom: 0.75rem;
     }
 
     .title {
-      font-weight: 600;
-      font-size: 0.95rem;
+      font-weight: 700;
+      font-size: 0.98rem;
       line-height: 1.3;
       margin-bottom: 0.25rem;
       display: -webkit-box;
@@ -182,235 +201,426 @@
 
     .artist {
       color: var(--muted);
-      font-size: 0.85rem;
+      font-size: 0.86rem;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    .card-actions {
+    .card-footer {
       margin-top: auto;
       padding-top: 0.75rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 0.5rem;
+      font-size: 0.82rem;
     }
 
-    .meta-link {
-      font-size: 0.75rem;
-      color: var(--accent);
-      font-weight: 600;
-      text-decoration: none;
+    .score {
+      color: var(--gold);
+      font-weight: 700;
     }
 
-    .fav-btn {
-      padding: 0.35rem 0.65rem;
-      border-radius: 999px;
+    .reviews-count {
+      color: var(--muted);
+    }
+
+    /* Modale de notation et d'avis */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 4, 14, 0.78);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--bg-elevated);
       border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 1.4rem;
+    }
+
+    .modal-head {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      margin-bottom: 1.15rem;
+    }
+
+    .modal-head img {
+      width: 84px;
+      height: 84px;
+      border-radius: 12px;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    .modal-head h2 {
+      font-size: 1.25rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .modal-head p {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .stars {
+      display: flex;
+      gap: 0.4rem;
+      margin: 0.65rem 0 1rem;
+    }
+
+    .star-btn {
+      font-size: 1.5rem;
       background: transparent;
-      color: var(--text);
-      font-size: 0.75rem;
-      font-weight: 600;
+      border: none;
       cursor: pointer;
-      transition: all 0.2s;
+      color: #493f7d;
+      transition: transform 0.12s ease, color 0.12s ease;
     }
 
-    .fav-btn.saved {
-      background: rgba(29, 185, 84, 0.16);
+    .star-btn.active {
+      color: var(--gold);
+    }
+
+    .star-btn:hover {
+      transform: scale(1.15);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 88px;
+      resize: vertical;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 0.75rem;
+      font-family: inherit;
+      font-size: 0.92rem;
+      margin-bottom: 0.85rem;
+      outline: none;
+    }
+
+    textarea:focus {
       border-color: var(--accent);
-      color: var(--accent-hover);
     }
 
-    @media (max-width: 520px) {
-      h1 {
-        font-size: 2rem;
-      }
-      .search-bar {
-        flex-direction: column;
-      }
-      .grid {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 0.85rem;
-      }
+    .modal-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .reviews-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+      border-top: 1px solid var(--border);
+      padding-top: 1rem;
+    }
+
+    .review-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.8rem;
+    }
+
+    .review-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .review-author {
+      font-weight: 700;
+      color: #d6ccff;
+    }
+
+    .review-text {
+      font-size: 0.9rem;
+      color: var(--text);
+      line-height: 1.45;
     }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
-      <h1>Trill</h1>
-      <p class="subtitle">Recherche de morceaux et d’albums via Spotify</p>
+      <div class="brand">
+        <h1>Trill</h1>
+        <p>Top des albums récents — notez et commentez en un clic</p>
+      </div>
+      <div class="account-box">
+        <input type="text" id="username-input" placeholder="Ton pseudo..." maxlength="24" />
+        <button type="button" class="btn primary" id="save-user-btn">Compte</button>
+      </div>
     </header>
 
-    <form class="search-bar" id="search-form">
-      <input type="text" id="query" placeholder="Artiste, morceau ou album…" required autocomplete="off" />
-      <button type="submit" class="primary">Rechercher</button>
-    </form>
-
-    <div class="tabs" id="tabs">
-      <button type="button" class="tab active" data-tab="tracks">Titres</button>
-      <button type="button" class="tab" data-tab="albums">Albums</button>
-      <button type="button" class="tab" data-tab="favorites" id="fav-tab">Favoris (0)</button>
+    <div class="section-bar">
+      <div class="section-title" id="section-title">Dernières sorties (triées par notes Trill)</div>
+      <button type="button" class="btn" id="refresh-btn">Actualiser le top</button>
     </div>
 
-    <div id="status" class="status"></div>
+    <div id="status" class="status">Chargement des derniers albums…</div>
     <div id="results" class="grid"></div>
   </div>
 
+  <div class="modal-backdrop" id="modal-backdrop" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <img id="modal-cover" src="" alt="" />
+        <div>
+          <h2 id="modal-title"></h2>
+          <p id="modal-artist"></p>
+        </div>
+      </div>
+
+      <label style="font-size: 0.88rem; color: var(--muted);">Ta note (sur 5)</label>
+      <div class="stars" id="stars">
+        <button type="button" class="star-btn" data-value="1">★</button>
+        <button type="button" class="star-btn" data-value="2">★</button>
+        <button type="button" class="star-btn" data-value="3">★</button>
+        <button type="button" class="star-btn" data-value="4">★</button>
+        <button type="button" class="star-btn" data-value="5">★</button>
+      </div>
+
+      <textarea id="review-input" placeholder="Donne ton avis sur cet album..."></textarea>
+
+      <div class="modal-actions">
+        <div style="display:flex; gap:0.5rem;">
+          <button type="button" class="btn primary" id="submit-review-btn">Publier l'avis</button>
+          <a class="btn" id="modal-spotify-link" href="#" target="_blank" rel="noopener noreferrer">Spotify ↗</a>
+        </div>
+        <button type="button" class="btn" id="close-modal-btn">Fermer</button>
+      </div>
+
+      <div class="reviews-list" id="reviews-list"></div>
+    </div>
+  </div>
+
   <script>
-    const STORAGE_KEY = 'trill_favorites_v1';
-    const form = document.getElementById('search-form');
-    const results = document.getElementById('results');
+    const REVIEWS_KEY = 'trill_reviews_v1';
+    const USER_KEY = 'trill_username_v1';
+
+    const resultsEl = document.getElementById('results');
     const statusEl = document.getElementById('status');
-    const favTabBtn = document.getElementById('fav-tab');
-    const tabButtons = document.querySelectorAll('.tab');
+    const usernameInput = document.getElementById('username-input');
+    const saveUserBtn = document.getElementById('save-user-btn');
+    const refreshBtn = document.getElementById('refresh-btn');
 
-    let lastData = { tracks: [], albums: [] };
-    let currentTab = 'tracks';
-    let favorites = loadFavorites();
+    const backdrop = document.getElementById('modal-backdrop');
+    const modalCover = document.getElementById('modal-cover');
+    const modalTitle = document.getElementById('modal-title');
+    const modalArtist = document.getElementById('modal-artist');
+    const modalSpotifyLink = document.getElementById('modal-spotify-link');
+    const starButtons = [...document.querySelectorAll('.star-btn')];
+    const reviewInput = document.getElementById('review-input');
+    const submitReviewBtn = document.getElementById('submit-review-btn');
+    const closeModalBtn = document.getElementById('close-modal-btn');
+    const reviewsList = document.getElementById('reviews-list');
 
-    function loadFavorites() {
+    let albums = [];
+    let selectedAlbum = null;
+    let selectedRating = 0;
+
+    function loadReviews() {
       try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        return JSON.parse(localStorage.getItem(REVIEWS_KEY) || '{}');
       } catch {
-        return [];
+        return {};
       }
     }
 
-    function saveFavorites() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(favorites));
-      favTabBtn.textContent = `Favoris (${favorites.length})`;
+    function saveReviews(data) {
+      localStorage.setItem(REVIEWS_KEY, JSON.stringify(data));
     }
 
-    function isFavorite(id) {
-      return favorites.some(item => item.id === id);
+    function getUsername() {
+      return (localStorage.getItem(USER_KEY) || '').trim() || 'Auditeur';
     }
 
-    function toggleFavorite(entry) {
-      if (isFavorite(entry.id)) {
-        favorites = favorites.filter(item => item.id !== entry.id);
-      } else {
-        favorites.unshift(entry);
-      }
-      saveFavorites();
-      render();
+    function initUser() {
+      const saved = localStorage.getItem(USER_KEY) || '';
+      usernameInput.value = saved;
     }
 
-    function normalizeItem(item, kind) {
-      const image = kind === 'track'
-        ? item.album?.images?.[0]?.url
-        : item.images?.[0]?.url;
-      const artists = (item.artists || []).map(a => a.name).join(', ');
-      const year = kind === 'album' && item.release_date ? ` · ${item.release_date.slice(0, 4)}` : '';
-      return {
-        id: `${kind}:${item.id}`,
-        kind,
-        name: item.name,
-        subtitle: `${artists}${year}`,
-        image: image || '',
-        url: item.external_urls?.spotify || '#'
-      };
+    saveUserBtn.addEventListener('click', () => {
+      const clean = usernameInput.value.trim() || 'Auditeur';
+      localStorage.setItem(USER_KEY, clean);
+      usernameInput.value = clean;
+      saveUserBtn.textContent = 'Enregistré';
+      setTimeout(() => { saveUserBtn.textContent = 'Compte'; }, 1200);
+    });
+
+    function getAlbumStats(albumId) {
+      const all = loadReviews();
+      const list = all[albumId] || [];
+      if (!list.length) return { avg: null, count: 0, list: [] };
+      const sum = list.reduce((acc, r) => acc + r.rating, 0);
+      return { avg: (sum / list.length).toFixed(1), count: list.length, list };
     }
 
-    function render() {
-      let entries = [];
-      if (currentTab === 'favorites') {
-        entries = favorites;
-      } else {
-        const kind = currentTab === 'tracks' ? 'track' : 'album';
-        entries = (lastData[currentTab] || []).map(item => normalizeItem(item, kind));
-      }
+    function renderGrid() {
+      const sorted = [...albums].sort((a, b) => {
+        const sa = getAlbumStats(a.id);
+        const sb = getAlbumStats(b.id);
+        const scoreA = sa.avg ? Number(sa.avg) : -1;
+        const scoreB = sb.avg ? Number(sb.avg) : -1;
+        if (scoreB !== scoreA) return scoreB - scoreA;
+        return (b.release_date || '').localeCompare(a.release_date || '');
+      });
 
-      results.innerHTML = '';
+      resultsEl.innerHTML = sorted.map((album, idx) => {
+        const stats = getAlbumStats(album.id);
+        const cover = album.images?.[0]?.url || '';
+        const artists = (album.artists || []).map(a => a.name).join(', ');
 
-      if (entries.length === 0) {
-        statusEl.className = 'status';
-        if (currentTab === 'favorites') {
-          statusEl.textContent = 'Aucun favori enregistré pour le moment.';
-        } else {
-          statusEl.textContent = currentTab === 'tracks' ? 'Aucun titre trouvé.' : 'Aucun album trouvé.';
-        }
-        return;
-      }
-
-      statusEl.textContent = '';
-
-      results.innerHTML = entries.map(entry => {
-        const saved = isFavorite(entry.id);
         return `
-          <article class="card">
-            <a class="cover-link" href="${entry.url}" target="_blank" rel="noopener noreferrer">
-              ${entry.image ? `<img class="cover" src="${entry.image}" alt="${entry.name.replace(/"/g, '&quot;')}" loading="lazy" />` : '<div class="cover"></div>'}
-            </a>
-            <div class="title">${entry.name}</div>
-            <div class="artist">${entry.subtitle}</div>
-            <div class="card-actions">
-              <a class="meta-link" href="${entry.url}" target="_blank" rel="noopener noreferrer">Spotify →</a>
-              <button type="button" class="fav-btn ${saved ? 'saved' : ''}" data-fav-id="${entry.id}">
-                ${saved ? '★ Sauvé' : '☆ Favori'}
-              </button>
+          <article class="card" data-id="${album.id}">
+            <span class="rank">#${idx + 1}</span>
+            <img class="cover" src="${cover}" alt="${album.name.replace(/"/g, '&quot;')}" loading="lazy" />
+            <div class="title">${album.name}</div>
+            <div class="artist">${artists}</div>
+            <div class="card-footer">
+              <span class="score">${stats.avg ? `★ ${stats.avg}/5` : 'Noter'}</span>
+              <span class="reviews-count">${stats.count} avis</span>
             </div>
           </article>
         `;
       }).join('');
 
-      results.querySelectorAll('.fav-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const id = btn.dataset.favId;
-          const entry = entries.find(e => e.id === id);
-          if (entry) toggleFavorite(entry);
+      resultsEl.querySelectorAll('.card').forEach(card => {
+        card.addEventListener('click', () => {
+          const album = albums.find(a => a.id === card.dataset.id);
+          if (album) openModal(album);
         });
       });
     }
 
-    tabButtons.forEach(btn => {
-      btn.addEventListener('click', () => {
-        tabButtons.forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        currentTab = btn.dataset.tab;
-        render();
+    function paintStars(value) {
+      selectedRating = value;
+      starButtons.forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.value) <= value);
       });
+    }
+
+    function renderModalReviews(albumId) {
+      const { list } = getAlbumStats(albumId);
+      if (!list.length) {
+        reviewsList.innerHTML = '<p style="color:var(--muted); font-size:0.88rem;">Aucun avis pour l’instant. Sois le premier à noter cet album.</p>';
+        return;
+      }
+      reviewsList.innerHTML = list.map(r => `
+        <div class="review-item">
+          <div class="review-top">
+            <span class="review-author">@${r.author}</span>
+            <span class="score">${'★'.repeat(r.rating)} (${r.rating}/5)</span>
+          </div>
+          <p class="review-text">${r.comment.replace(/</g, '&lt;')}</p>
+        </div>
+      `).join('');
+    }
+
+    function openModal(album) {
+      selectedAlbum = album;
+      modalCover.src = album.images?.[0]?.url || '';
+      modalTitle.textContent = album.name;
+      modalArtist.textContent = (album.artists || []).map(a => a.name).join(', ');
+      modalSpotifyLink.href = album.external_urls?.spotify || '#';
+
+      const existing = (loadReviews()[album.id] || []).find(r => r.author === getUsername());
+      paintStars(existing ? existing.rating : 0);
+      reviewInput.value = existing ? existing.comment : '';
+      renderModalReviews(album.id);
+
+      backdrop.classList.add('open');
+      backdrop.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeModal() {
+      backdrop.classList.remove('open');
+      backdrop.setAttribute('aria-hidden', 'true');
+      selectedAlbum = null;
+    }
+
+    starButtons.forEach(btn => {
+      btn.addEventListener('click', () => paintStars(Number(btn.dataset.value)));
     });
 
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const q = document.getElementById('query').value.trim();
-      if (!q) return;
-
-      if (currentTab === 'favorites') {
-        currentTab = 'tracks';
-        tabButtons.forEach(b => b.classList.toggle('active', b.dataset.tab === 'tracks'));
+    submitReviewBtn.addEventListener('click', () => {
+      if (!selectedAlbum) return;
+      if (!selectedRating) {
+        alert('Choisis une note entre 1 et 5 étoiles.');
+        return;
       }
+      const comment = reviewInput.value.trim();
+      const author = getUsername();
+      const all = loadReviews();
+      const list = all[selectedAlbum.id] || [];
 
-      results.innerHTML = '';
+      const filtered = list.filter(r => r.author !== author);
+      filtered.unshift({
+        author,
+        rating: selectedRating,
+        comment: comment || 'Note sans commentaire.',
+        date: new Date().toISOString()
+      });
+
+      all[selectedAlbum.id] = filtered;
+      saveReviews(all);
+      renderModalReviews(selectedAlbum.id);
+      renderGrid();
+    });
+
+    closeModalBtn.addEventListener('click', closeModal);
+    backdrop.addEventListener('click', (e) => {
+      if (e.target === backdrop) closeModal();
+    });
+
+    async function loadNewReleases() {
       statusEl.className = 'status';
-      statusEl.textContent = 'Recherche en cours…';
+      statusEl.textContent = 'Chargement des derniers albums…';
+      resultsEl.innerHTML = '';
 
       try {
-        const res = await fetch(`/api/spotify?q=${encodeURIComponent(q)}`);
+        const res = await fetch('/api/spotify?limit=18');
         const data = await res.json();
-
         if (!res.ok) {
           statusEl.className = 'status error';
-          statusEl.textContent = `Erreur : ${data.error || 'échec de la recherche'}`;
+          statusEl.textContent = `Erreur : ${data.error || 'impossible de charger les sorties'}`;
           return;
         }
-
-        lastData = {
-          tracks: data.tracks?.items || [],
-          albums: data.albums?.items || []
-        };
-
-        render();
+        albums = data.albums || [];
+        statusEl.textContent = '';
+        renderGrid();
       } catch (err) {
         statusEl.className = 'status error';
         statusEl.textContent = `Erreur réseau : ${err.message}`;
       }
-    });
+    }
 
-    saveFavorites();
-    render();
+    refreshBtn.addEventListener('click', loadNewReleases);
+    initUser();
+    loadNewReleases();
   </script>
 </body>
 </html>
