@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Trill — Top albums récents</title>
+  <title>Trill — Derniers albums</title>
   <style>
     :root {
-      --bg: #030712;
-      --bg-elevated: #071124;
-      --surface: #0b172d;
-      --surface-hover: #102242;
-      --border: #172c52;
-      --text: #eef4ff;
-      --muted: #8ea4c8;
-      --accent: #3b82f6;
-      --accent-hover: #60a5fa;
-      --gold: #f59e0b;
-      --tag-bg: rgba(59, 130, 246, 0.16);
+      --bg: #02050b;
+      --bg-elevated: #060d1a;
+      --surface: #091324;
+      --surface-hover: #0e1c33;
+      --border: #142540;
+      --text: #dce6f5;
+      --muted: #6f84a6;
+      --accent: #2b7a8b;
+      --accent-hover: #3795a8;
+      --gold: #c99a3a;
+      --tag-bg: rgba(43, 122, 139, 0.14);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -24,15 +24,14 @@
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background:
-        radial-gradient(circle at 15% 0%, rgba(15, 45, 105, 0.42), transparent 46%),
-        radial-gradient(circle at 88% 8%, rgba(29, 78, 216, 0.16), transparent 40%),
+        radial-gradient(circle at 12% 0%, rgba(16, 40, 76, 0.35), transparent 48%),
         var(--bg);
       color: var(--text);
       min-height: 100vh;
       padding: 2rem 1rem 4rem;
     }
 
-    .container { max-width: 1040px; margin: 0 auto; }
+    .container { max-width: 1060px; margin: 0 auto; }
 
     header {
       display: flex;
@@ -41,21 +40,31 @@
       justify-content: space-between;
       gap: 1rem;
       margin-bottom: 1.75rem;
-      padding-bottom: 1.25rem;
+      padding-bottom: 1.2rem;
       border-bottom: 1px solid var(--border);
     }
 
-    .brand h1 { font-size: 2.15rem; font-weight: 850; letter-spacing: -0.04em; color: #f8fbff; }
-    .brand p { color: var(--muted); font-size: 0.92rem; margin-top: 0.25rem; }
+    .brand h1 {
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      color: #e8effa;
+    }
+
+    .brand p {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 0.25rem;
+    }
 
     .account-box {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 0.5rem;
-      background: var(--surface);
+      gap: 0.45rem;
+      background: var(--bg-elevated);
       border: 1px solid var(--border);
-      padding: 0.45rem 0.65rem;
+      padding: 0.4rem 0.65rem;
       border-radius: 999px;
     }
 
@@ -63,52 +72,52 @@
       background: transparent;
       border: none;
       color: var(--text);
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       outline: none;
     }
 
-    .account-box input { width: 135px; }
+    .account-box input { width: 130px; }
     .account-box select option { background: var(--bg-elevated); color: var(--text); }
 
-    .nav-tabs {
+    .toolbar {
       display: flex;
-      gap: 0.5rem;
-      margin-bottom: 1.25rem;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1.35rem;
     }
 
-    .tab-group { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .group { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
 
     .btn {
-      padding: 0.55rem 1rem;
+      padding: 0.52rem 0.95rem;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: var(--bg-elevated);
       color: var(--text);
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.18s ease;
+      transition: background 0.16s ease, border-color 0.16s ease;
       text-decoration: none;
       display: inline-flex;
       align-items: center;
       gap: 0.35rem;
     }
 
-    .btn:hover { background: var(--surface-hover); border-color: var(--accent); }
-    .btn.active { background: #eef4ff; color: #030712; border-color: #eef4ff; }
-    .btn.primary { background: var(--accent); border-color: var(--accent); color: #030712; }
+    .btn:hover { background: var(--surface-hover); border-color: #24406b; }
+    .btn.active { background: #dce6f5; color: #02050b; border-color: #dce6f5; }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #041017; }
     .btn.primary:hover { background: var(--accent-hover); }
 
-    .status { color: var(--muted); text-align: center; padding: 2rem 0; }
-    .status.error { color: #fda4af; }
+    .status { color: var(--muted); text-align: center; padding: 2.2rem 0; }
+    .status.error { color: #e28a9b; }
 
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-      gap: 1.2rem;
+      gap: 1.15rem;
     }
 
     .card {
@@ -117,24 +126,28 @@
       flex-direction: column;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 0.85rem;
+      border-radius: 12px;
+      padding: 0.8rem;
       cursor: pointer;
-      transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+      transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease;
     }
 
-    .card:hover { transform: translateY(-4px); background: var(--surface-hover); border-color: var(--accent); }
+    .card:hover {
+      transform: translateY(-3px);
+      background: var(--surface-hover);
+      border-color: #284878;
+    }
 
     .rank {
       position: absolute;
-      top: 1.2rem;
-      left: 1.2rem;
-      background: rgba(3, 7, 18, 0.84);
-      border: 1px solid rgba(96, 165, 250, 0.45);
-      color: #f8fbff;
-      font-size: 0.78rem;
+      top: 1.15rem;
+      left: 1.15rem;
+      background: rgba(2, 5, 11, 0.82);
+      border: 1px solid rgba(111, 132, 166, 0.28);
+      color: #dce6f5;
+      font-size: 0.74rem;
       font-weight: 700;
-      padding: 0.22rem 0.55rem;
+      padding: 0.2rem 0.5rem;
       border-radius: 999px;
       backdrop-filter: blur(6px);
     }
@@ -142,9 +155,9 @@
     .cover-wrap {
       width: 100%;
       aspect-ratio: 1 / 1;
-      border-radius: 10px;
+      border-radius: 9px;
       overflow: hidden;
-      background: linear-gradient(145deg, #071329, #0e2347);
+      background: #050b16;
       margin-bottom: 0.75rem;
       display: flex;
       align-items: center;
@@ -154,8 +167,25 @@
     }
 
     .cover { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .title { font-weight: 700; font-size: 0.98rem; line-height: 1.3; margin-bottom: 0.25rem; }
-    .artist { color: var(--muted); font-size: 0.86rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .title {
+      font-weight: 700;
+      font-size: 0.96rem;
+      line-height: 1.3;
+      margin-bottom: 0.22rem;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .artist {
+      color: var(--muted);
+      font-size: 0.84rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
 
     .card-footer {
       margin-top: auto;
@@ -163,7 +193,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
     }
 
     .score { color: var(--gold); font-weight: 700; }
@@ -173,71 +203,63 @@
       display: none;
       background: var(--bg-elevated);
       border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 1.4rem;
+      border-radius: 16px;
+      padding: 1.35rem;
     }
 
     .profile-panel.active { display: block; }
 
     .profile-form {
       display: grid;
-      gap: 0.8rem;
-      margin: 1rem 0 1.5rem;
-      padding-bottom: 1.25rem;
+      gap: 0.75rem;
+      margin: 1rem 0 1.4rem;
+      padding-bottom: 1.2rem;
       border-bottom: 1px solid var(--border);
     }
 
     .hashtag-pill {
       display: inline-flex;
       align-items: center;
-      gap: 0.4rem;
+      gap: 0.35rem;
       background: var(--tag-bg);
-      border: 1px solid rgba(96, 165, 250, 0.4);
-      color: #bfdbfe;
-      padding: 0.35rem 0.75rem;
+      border: 1px solid rgba(55, 149, 168, 0.35);
+      color: #9ed2de;
+      padding: 0.32rem 0.7rem;
       border-radius: 999px;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 600;
       width: fit-content;
     }
 
     .scope-badge {
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       color: var(--muted);
-      background: rgba(15, 36, 74, 0.75);
+      background: rgba(9, 19, 36, 0.9);
       border: 1px solid var(--border);
-      padding: 0.18rem 0.55rem;
+      padding: 0.16rem 0.52rem;
       border-radius: 999px;
     }
 
     select.full-select, textarea {
       width: 100%;
-      border-radius: 12px;
+      border-radius: 11px;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
-      padding: 0.75rem;
+      padding: 0.72rem;
       font-family: inherit;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       outline: none;
     }
 
     select.full-select:focus, textarea:focus { border-color: var(--accent); }
-    textarea { min-height: 86px; resize: vertical; }
-
-    .publish-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.6rem;
-      align-items: center;
-      margin-bottom: 0.9rem;
-    }
+    textarea { min-height: 84px; resize: vertical; }
 
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 15, 0.82);
-      backdrop-filter: blur(8px);
+      background: rgba(1, 3, 8, 0.84);
+      backdrop-filter: blur(7px);
       display: none;
       align-items: center;
       justify-content: center;
@@ -254,17 +276,17 @@
       overflow-y: auto;
       background: var(--bg-elevated);
       border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 1.4rem;
+      border-radius: 16px;
+      padding: 1.35rem;
     }
 
     .modal-head { display: flex; gap: 1rem; align-items: center; margin-bottom: 1rem; }
-    .modal-head img { width: 82px; height: 82px; border-radius: 12px; object-fit: cover; background: var(--surface); }
-    .modal-head h2 { font-size: 1.22rem; margin-bottom: 0.25rem; }
-    .modal-head p { color: var(--muted); font-size: 0.9rem; }
+    .modal-head img { width: 82px; height: 82px; border-radius: 10px; object-fit: cover; background: var(--surface); }
+    .modal-head h2 { font-size: 1.2rem; margin-bottom: 0.2rem; }
+    .modal-head p { color: var(--muted); font-size: 0.88rem; }
 
-    .stars { display: flex; gap: 0.4rem; margin: 0.5rem 0 0.9rem; }
-    .star-btn { font-size: 1.5rem; background: transparent; border: none; cursor: pointer; color: #1e355c; }
+    .stars { display: flex; gap: 0.35rem; margin: 0.45rem 0 0.85rem; }
+    .star-btn { font-size: 1.5rem; background: transparent; border: none; cursor: pointer; color: #1b2d4a; }
     .star-btn.active { color: var(--gold); }
 
     .modal-actions {
@@ -272,8 +294,8 @@
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 0.65rem;
-      margin-bottom: 1.15rem;
+      gap: 0.6rem;
+      margin-bottom: 1.1rem;
     }
 
     .reviews-meta {
@@ -282,19 +304,19 @@
       align-items: center;
       gap: 0.5rem;
       border-top: 1px solid var(--border);
-      padding-top: 0.95rem;
+      padding-top: 0.9rem;
       margin-bottom: 0.75rem;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       color: var(--muted);
     }
 
-    .reviews-list { display: flex; flex-direction: column; gap: 0.7rem; }
+    .reviews-list { display: flex; flex-direction: column; gap: 0.65rem; }
 
     .review-item {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 0.8rem;
+      border-radius: 11px;
+      padding: 0.78rem;
     }
 
     .review-top {
@@ -302,12 +324,12 @@
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 0.4rem;
-      font-size: 0.84rem;
-      margin-bottom: 0.35rem;
+      font-size: 0.82rem;
+      margin-bottom: 0.32rem;
     }
 
-    .review-author { font-weight: 700; color: #93c5fd; }
-    .review-text { font-size: 0.9rem; line-height: 1.45; }
+    .review-author { font-weight: 700; color: #8fb4de; }
+    .review-text { font-size: 0.89rem; line-height: 1.45; }
   </style>
 </head>
 <body>
@@ -315,7 +337,7 @@
     <header>
       <div class="brand">
         <h1>Trill</h1>
-        <p>Top albums récents — choisis où publier ton avis avec le hashtag auto</p>
+        <p>Derniers albums — clique sur une pochette pour noter et commenter</p>
       </div>
       <div class="account-box">
         <input type="text" id="username-input" placeholder="Ton pseudo..." maxlength="24" />
@@ -332,12 +354,19 @@
       </div>
     </header>
 
-    <div class="nav-tabs">
-      <div class="tab-group">
-        <button type="button" class="btn active" data-view="top">Top albums</button>
+    <div class="toolbar">
+      <div class="group">
+        <button type="button" class="btn active" data-view="top">Derniers albums</button>
         <button type="button" class="btn" data-view="profile" id="profile-tab-btn">Mon profil (0)</button>
       </div>
-      <button type="button" class="btn" id="refresh-btn">Actualiser le top</button>
+      <div class="group">
+        <select id="sort-select" class="btn" aria-label="Tri des albums">
+          <option value="rating">Tri : Mieux notés</option>
+          <option value="recent">Tri : Plus récents</option>
+          <option value="reviews">Tri : Plus commentés</option>
+        </select>
+        <button type="button" class="btn" id="refresh-btn">Actualiser</button>
+      </div>
     </div>
 
     <div id="top-view">
@@ -347,8 +376,8 @@
 
     <section class="profile-panel" id="profile-view">
       <h2 id="profile-heading">Profil @Auditeur</h2>
-      <p style="color:var(--muted); font-size:0.9rem; margin-top:0.25rem;">
-        Le hashtag de l’album est ajouté automatiquement. Choisis si l’avis reste sur ton profil, va sous l’album, ou les deux.
+      <p style="color:var(--muted); font-size:0.88rem; margin-top:0.25rem;">
+        Hashtag album automatique. Choisis où publier : profil, album, ou les deux.
       </p>
 
       <div class="profile-form">
@@ -365,7 +394,7 @@
 
         <textarea id="profile-comment-input" placeholder="Écris ton avis..."></textarea>
 
-        <div class="publish-row">
+        <div class="group">
           <select class="btn" id="profile-scope-select" aria-label="Destination de publication">
             <option value="both">Profil + Album</option>
             <option value="profile">Profil uniquement</option>
@@ -386,7 +415,10 @@
         <div>
           <h2 id="modal-title"></h2>
           <p id="modal-artist"></p>
-          <span class="hashtag-pill" id="modal-hashtag" style="margin-top:0.45rem;"></span>
+          <div class="group" style="margin-top:0.45rem;">
+            <span class="hashtag-pill" id="modal-hashtag"></span>
+            <button type="button" class="btn" id="copy-tag-btn" style="padding:0.26rem 0.65rem; font-size:0.76rem;">Copier</button>
+          </div>
         </div>
       </div>
 
@@ -401,7 +433,7 @@
       <textarea id="modal-review-input" placeholder="Donne ton avis sur cet album..."></textarea>
 
       <div class="modal-actions">
-        <div style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
+        <div class="group">
           <select class="btn" id="modal-scope-select" aria-label="Destination de publication">
             <option value="both">Profil + Album</option>
             <option value="album">Album uniquement</option>
@@ -414,8 +446,8 @@
       </div>
 
       <div class="reviews-meta">
-        <span>Discussions de l’album</span>
-        <select id="modal-country-filter" class="btn" style="padding:0.35rem 0.7rem;">
+        <span>Commentaires de l’album</span>
+        <select id="modal-country-filter" class="btn" style="padding:0.32rem 0.65rem;">
           <option value="SAME">Pays de mon profil</option>
           <option value="ALL">Tous les pays</option>
         </select>
@@ -442,6 +474,7 @@
     const profileScopeSelect = document.getElementById('profile-scope-select');
     const profileSubmitBtn = document.getElementById('profile-submit-btn');
     const profileReviewsList = document.getElementById('profile-reviews-list');
+    const sortSelect = document.getElementById('sort-select');
 
     const usernameInput = document.getElementById('username-input');
     const countrySelect = document.getElementById('country-select');
@@ -453,6 +486,7 @@
     const modalTitle = document.getElementById('modal-title');
     const modalArtist = document.getElementById('modal-artist');
     const modalHashtag = document.getElementById('modal-hashtag');
+    const copyTagBtn = document.getElementById('copy-tag-btn');
     const modalSpotifyLink = document.getElementById('modal-spotify-link');
     const modalReviewInput = document.getElementById('modal-review-input');
     const modalScopeSelect = document.getElementById('modal-scope-select');
@@ -526,13 +560,8 @@
       return rows.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
     }
 
-    function isShownOnProfile(r) {
-      return r.scope === 'profile' || r.scope === 'both' || !r.scope;
-    }
-
-    function isShownOnAlbum(r) {
-      return r.scope === 'album' || r.scope === 'both' || !r.scope;
-    }
+    function isShownOnProfile(r) { return r.scope === 'profile' || r.scope === 'both' || !r.scope; }
+    function isShownOnAlbum(r) { return r.scope === 'album' || r.scope === 'both' || !r.scope; }
 
     function scopeLabel(scope) {
       if (scope === 'profile') return 'Profil uniquement';
@@ -552,8 +581,7 @@
 
     function getAlbumStats(albumId) {
       const all = loadReviews();
-      const allForAlbum = all[albumId] || [];
-      const publicList = allForAlbum.filter(isShownOnAlbum);
+      const publicList = (all[albumId] || []).filter(isShownOnAlbum);
       if (!publicList.length) return { avg: null, count: 0, list: [] };
       const sum = publicList.reduce((acc, r) => acc + r.rating, 0);
       return { avg: (sum / publicList.length).toFixed(1), count: publicList.length, list: publicList };
@@ -582,12 +610,17 @@
     }
 
     function renderGrid() {
+      const mode = sortSelect.value;
       const sorted = [...albums].sort((a, b) => {
         const sa = getAlbumStats(a.id);
         const sb = getAlbumStats(b.id);
-        const scoreA = sa.avg ? Number(sa.avg) : -1;
-        const scoreB = sb.avg ? Number(sb.avg) : -1;
-        if (scoreB !== scoreA) return scoreB - scoreA;
+        if (mode === 'reviews') {
+          if (sb.count !== sa.count) return sb.count - sa.count;
+        } else if (mode === 'rating') {
+          const scoreA = sa.avg ? Number(sa.avg) : -1;
+          const scoreB = sb.avg ? Number(sb.avg) : -1;
+          if (scoreB !== scoreA) return scoreB - scoreA;
+        }
         return (b.release_date || '').localeCompare(a.release_date || '');
       });
 
@@ -632,6 +665,7 @@
     }
 
     profileAlbumSelect.addEventListener('change', syncProfileHashtag);
+    sortSelect.addEventListener('change', renderGrid);
 
     function paintStarGroup(selector, value, setter) {
       setter(value);
@@ -648,6 +682,16 @@
       btn.addEventListener('click', () => paintStarGroup('#profile-stars', Number(btn.dataset.value), v => { profileRating = v; }));
     });
 
+    copyTagBtn.addEventListener('click', async () => {
+      const tag = modalHashtag.textContent;
+      if (!tag) return;
+      try {
+        await navigator.clipboard.writeText(tag);
+        copyTagBtn.textContent = 'Copié';
+        setTimeout(() => { copyTagBtn.textContent = 'Copier'; }, 1000);
+      } catch {}
+    });
+
     function renderModalReviews(album) {
       const p = getProfile();
       const { list } = getAlbumStats(album.id);
@@ -656,7 +700,7 @@
         : list.filter(r => (r.country || 'FR') === p.country);
 
       if (!filtered.length) {
-        modalReviewsList.innerHTML = `<p style="color:var(--muted); font-size:0.88rem;">Aucun avis public sous l’album sur ce filtre (${modalCountryFilter.value === 'ALL' ? 'tous pays' : p.country}).</p>`;
+        modalReviewsList.innerHTML = `<p style="color:var(--muted); font-size:0.86rem;">Aucun avis sur ce filtre (${modalCountryFilter.value === 'ALL' ? 'tous pays' : p.country}).</p>`;
         return;
       }
 
@@ -667,8 +711,8 @@
             <span class="score">${'★'.repeat(r.rating)} (${r.rating}/5)</span>
           </div>
           <p class="review-text">${r.comment.replace(/</g, '&lt;')}</p>
-          <div style="display:flex; gap:0.45rem; flex-wrap:wrap; margin-top:0.45rem;">
-            <span class="hashtag-pill" style="font-size:0.75rem;">${r.hashtag || getAlbumHashtag(album)}</span>
+          <div class="group" style="margin-top:0.45rem;">
+            <span class="hashtag-pill" style="font-size:0.74rem;">${r.hashtag || getAlbumHashtag(album)}</span>
             <span class="scope-badge">${scopeLabel(r.scope)}</span>
           </div>
         </div>
@@ -731,7 +775,7 @@
       const mine = getAllFlatReviews().filter(r => r.author === p.username && isShownOnProfile(r));
 
       if (!mine.length) {
-        profileReviewsList.innerHTML = '<p style="color:var(--muted); font-size:0.9rem;">Aucun avis enregistré sur ton profil pour le moment.</p>';
+        profileReviewsList.innerHTML = '<p style="color:var(--muted); font-size:0.88rem;">Aucun avis enregistré sur ton profil pour le moment.</p>';
         return;
       }
 
@@ -742,8 +786,8 @@
             <span class="score">${'★'.repeat(r.rating)} (${r.rating}/5)</span>
           </div>
           <p class="review-text">${r.comment.replace(/</g, '&lt;')}</p>
-          <div style="display:flex; gap:0.45rem; flex-wrap:wrap; margin-top:0.45rem;">
-            <span class="hashtag-pill" style="font-size:0.75rem;">${r.hashtag || '#TrillAlbum'}</span>
+          <div class="group" style="margin-top:0.45rem;">
+            <span class="hashtag-pill" style="font-size:0.74rem;">${r.hashtag || '#TrillAlbum'}</span>
             <span class="scope-badge">${scopeLabel(r.scope)}</span>
           </div>
         </div>
