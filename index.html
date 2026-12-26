@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Trill — Derniers albums</title>
+  <title>Trill — Pour toi &amp; Abonnements</title>
   <style>
     :root {
       --bg: #02050b;
@@ -39,23 +39,13 @@
       align-items: center;
       justify-content: space-between;
       gap: 1rem;
-      margin-bottom: 1.75rem;
-      padding-bottom: 1.2rem;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1.15rem;
       border-bottom: 1px solid var(--border);
     }
 
-    .brand h1 {
-      font-size: 2rem;
-      font-weight: 800;
-      letter-spacing: -0.04em;
-      color: #e8effa;
-    }
-
-    .brand p {
-      color: var(--muted);
-      font-size: 0.9rem;
-      margin-top: 0.25rem;
-    }
+    .brand h1 { font-size: 2rem; font-weight: 800; letter-spacing: -0.04em; color: #e8effa; }
+    .brand p { color: var(--muted); font-size: 0.9rem; margin-top: 0.2rem; }
 
     .account-box {
       display: flex;
@@ -79,24 +69,58 @@
     .account-box input { width: 130px; }
     .account-box select option { background: var(--bg-elevated); color: var(--text); }
 
+    /* Barre d'onglets principale façon X / TikTok */
+    .home-tabs {
+      display: flex;
+      gap: 1.5rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1.25rem;
+    }
+
+    .home-tab {
+      position: relative;
+      padding: 0.7rem 0.2rem;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: color 0.16s ease;
+    }
+
+    .home-tab:hover { color: var(--text); }
+    .home-tab.active { color: #e8effa; }
+
+    .home-tab.active::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 3px;
+      border-radius: 999px;
+      background: var(--accent);
+    }
+
     .toolbar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 0.75rem;
-      margin-bottom: 1.35rem;
+      margin-bottom: 1.25rem;
     }
 
     .group { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
 
     .btn {
-      padding: 0.52rem 0.95rem;
+      padding: 0.5rem 0.95rem;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: var(--bg-elevated);
       color: var(--text);
-      font-size: 0.84rem;
+      font-size: 0.83rem;
       font-weight: 600;
       cursor: pointer;
       transition: background 0.16s ease, border-color 0.16s ease;
@@ -110,8 +134,9 @@
     .btn.active { background: #dce6f5; color: #02050b; border-color: #dce6f5; }
     .btn.primary { background: var(--accent); border-color: var(--accent); color: #041017; }
     .btn.primary:hover { background: var(--accent-hover); }
+    .btn.following { background: rgba(43, 122, 139, 0.2); border-color: var(--accent); color: #9ed2de; }
 
-    .status { color: var(--muted); text-align: center; padding: 2.2rem 0; }
+    .status { color: var(--muted); text-align: center; padding: 2rem 0; }
     .status.error { color: #e28a9b; }
 
     .grid {
@@ -132,11 +157,7 @@
       transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease;
     }
 
-    .card:hover {
-      transform: translateY(-3px);
-      background: var(--surface-hover);
-      border-color: #284878;
-    }
+    .card:hover { transform: translateY(-3px); background: var(--surface-hover); border-color: #284878; }
 
     .rank {
       position: absolute;
@@ -179,13 +200,7 @@
       overflow: hidden;
     }
 
-    .artist {
-      color: var(--muted);
-      font-size: 0.84rem;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
+    .artist { color: var(--muted); font-size: 0.84rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .card-footer {
       margin-top: auto;
@@ -199,7 +214,7 @@
     .score { color: var(--gold); font-weight: 700; }
     .reviews-count { color: var(--muted); }
 
-    .profile-panel {
+    .panel {
       display: none;
       background: var(--bg-elevated);
       border: 1px solid var(--border);
@@ -207,7 +222,7 @@
       padding: 1.35rem;
     }
 
-    .profile-panel.active { display: block; }
+    .panel.active { display: block; }
 
     .profile-form {
       display: grid;
@@ -224,9 +239,9 @@
       background: var(--tag-bg);
       border: 1px solid rgba(55, 149, 168, 0.35);
       color: #9ed2de;
-      padding: 0.32rem 0.7rem;
+      padding: 0.3rem 0.68rem;
       border-radius: 999px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 600;
       width: fit-content;
     }
@@ -252,8 +267,29 @@
       outline: none;
     }
 
-    select.full-select:focus, textarea:focus { border-color: var(--accent); }
     textarea { min-height: 84px; resize: vertical; }
+
+    .reviews-list { display: flex; flex-direction: column; gap: 0.7rem; }
+
+    .review-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 0.85rem;
+    }
+
+    .review-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      font-size: 0.83rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .review-author { font-weight: 700; color: #8fb4de; }
+    .review-text { font-size: 0.9rem; line-height: 1.45; }
 
     .modal-backdrop {
       position: fixed;
@@ -310,26 +346,22 @@
       color: var(--muted);
     }
 
-    .reviews-list { display: flex; flex-direction: column; gap: 0.65rem; }
-
-    .review-item {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 0.78rem;
+    .empty-box {
+      text-align: center;
+      padding: 2rem 1rem;
+      color: var(--muted);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
     }
 
-    .review-top {
+    .stats-row {
       display: flex;
-      justify-content: space-between;
+      gap: 0.75rem;
       flex-wrap: wrap;
-      gap: 0.4rem;
-      font-size: 0.82rem;
-      margin-bottom: 0.32rem;
+      margin-top: 0.6rem;
+      font-size: 0.85rem;
+      color: var(--muted);
     }
-
-    .review-author { font-weight: 700; color: #8fb4de; }
-    .review-text { font-size: 0.89rem; line-height: 1.45; }
   </style>
 </head>
 <body>
@@ -337,7 +369,7 @@
     <header>
       <div class="brand">
         <h1>Trill</h1>
-        <p>Derniers albums — clique sur une pochette pour noter et commenter</p>
+        <p>Découvre les sorties, note les albums et suis tes critiques préférés</p>
       </div>
       <div class="account-box">
         <input type="text" id="username-input" placeholder="Ton pseudo..." maxlength="24" />
@@ -354,31 +386,46 @@
       </div>
     </header>
 
-    <div class="toolbar">
-      <div class="group">
-        <button type="button" class="btn active" data-view="top">Derniers albums</button>
-        <button type="button" class="btn" data-view="profile" id="profile-tab-btn">Mon profil (0)</button>
-      </div>
-      <div class="group">
-        <select id="sort-select" class="btn" aria-label="Tri des albums">
-          <option value="rating">Tri : Mieux notés</option>
-          <option value="recent">Tri : Plus récents</option>
-          <option value="reviews">Tri : Plus commentés</option>
-        </select>
+    <nav class="home-tabs" aria-label="Navigation principale">
+      <button type="button" class="home-tab active" data-view="foryou">Pour toi</button>
+      <button type="button" class="home-tab" data-view="following" id="following-tab-btn">Abonnements</button>
+      <button type="button" class="home-tab" data-view="profile" id="profile-tab-btn">Mon profil (0)</button>
+    </nav>
+
+    <!-- Vue POUR TOI -->
+    <section id="foryou-view">
+      <div class="toolbar">
+        <div class="group">
+          <select id="sort-select" class="btn" aria-label="Tri des albums">
+            <option value="rating">Tri : Mieux notés</option>
+            <option value="recent">Tri : Plus récents</option>
+            <option value="reviews">Tri : Plus commentés</option>
+          </select>
+        </div>
         <button type="button" class="btn" id="refresh-btn">Actualiser</button>
       </div>
-    </div>
-
-    <div id="top-view">
       <div id="status" class="status">Chargement des derniers albums…</div>
       <div id="results" class="grid"></div>
-    </div>
+    </section>
 
-    <section class="profile-panel" id="profile-view">
+    <!-- Vue ABONNEMENTS -->
+    <section class="panel" id="following-view">
+      <div class="toolbar" style="margin-bottom:1rem;">
+        <div>
+          <h2 style="font-size:1.15rem;">Fil Abonnements</h2>
+          <p style="color:var(--muted); font-size:0.86rem; margin-top:0.2rem;">
+            Les derniers avis publiés par les comptes que tu suis.
+          </p>
+        </div>
+        <button type="button" class="btn" id="toggle-demo-btn">Afficher suggestions</button>
+      </div>
+      <div class="reviews-list" id="following-feed"></div>
+    </section>
+
+    <!-- Vue PROFIL -->
+    <section class="panel" id="profile-view">
       <h2 id="profile-heading">Profil @Auditeur</h2>
-      <p style="color:var(--muted); font-size:0.88rem; margin-top:0.25rem;">
-        Hashtag album automatique. Choisis où publier : profil, album, ou les deux.
-      </p>
+      <div class="stats-row" id="profile-stats"></div>
 
       <div class="profile-form">
         <select class="full-select" id="profile-album-select"></select>
@@ -408,6 +455,7 @@
     </section>
   </div>
 
+  <!-- Modale Album -->
   <div class="modal-backdrop" id="modal-backdrop" aria-hidden="true">
     <div class="modal" role="dialog" aria-modal="true">
       <div class="modal-head">
@@ -461,13 +509,24 @@
     const REVIEWS_KEY = 'trill_reviews_v3';
     const USER_KEY = 'trill_username_v2';
     const COUNTRY_KEY = 'trill_country_v2';
+    const FOLLOWING_KEY = 'trill_following_v1';
 
+    const DEMO_ACCOUNTS = [
+      { author: 'lucas_fr', country: 'FR', rating: 5, comment: 'Prod très propre de bout en bout, gros coup de cœur sur les deux derniers morceaux.' },
+      { author: 'ines_rap', country: 'FR', rating: 4, comment: 'Album solide, quelques refrains un peu répétitifs mais ça tourne fort en boucle.' }
+    ];
+
+    const foryouView = document.getElementById('foryou-view');
+    const followingView = document.getElementById('following-view');
+    const profileView = document.getElementById('profile-view');
     const resultsEl = document.getElementById('results');
     const statusEl = document.getElementById('status');
-    const topView = document.getElementById('top-view');
-    const profileView = document.getElementById('profile-view');
+    const followingFeedEl = document.getElementById('following-feed');
+    const toggleDemoBtn = document.getElementById('toggle-demo-btn');
+    const followingTabBtn = document.getElementById('following-tab-btn');
     const profileTabBtn = document.getElementById('profile-tab-btn');
     const profileHeading = document.getElementById('profile-heading');
+    const profileStats = document.getElementById('profile-stats');
     const profileAlbumSelect = document.getElementById('profile-album-select');
     const profileHashtagPreview = document.getElementById('profile-hashtag-preview');
     const profileCommentInput = document.getElementById('profile-comment-input');
@@ -499,6 +558,7 @@
     let selectedAlbum = null;
     let modalRating = 0;
     let profileRating = 0;
+    let showDemoSuggestions = false;
 
     function slugTag(text) {
       return (text || '')
@@ -516,14 +576,31 @@
       return `#Trill_${artist}_${name}`;
     }
 
-    function loadReviews() {
-      try { return JSON.parse(localStorage.getItem(REVIEWS_KEY) || '{}'); }
-      catch { return {}; }
+    function loadJSON(key, fallback) {
+      try { return JSON.parse(localStorage.getItem(key) || JSON.stringify(fallback)); }
+      catch { return fallback; }
     }
+
+    function loadReviews() { return loadJSON(REVIEWS_KEY, {}); }
+    function loadFollowing() { return loadJSON(FOLLOWING_KEY, []); }
 
     function saveReviews(data) {
       localStorage.setItem(REVIEWS_KEY, JSON.stringify(data));
-      updateProfileBadge();
+      updateBadges();
+    }
+
+    function toggleFollow(author) {
+      const p = getProfile();
+      if (author === p.username) return;
+      const list = loadFollowing();
+      const next = list.includes(author)
+        ? list.filter(u => u !== author)
+        : [...list, author];
+      localStorage.setItem(FOLLOWING_KEY, JSON.stringify(next));
+      updateBadges();
+      renderFollowingFeed();
+      if (selectedAlbum) renderModalReviews(selectedAlbum);
+      renderProfile();
     }
 
     function getProfile() {
@@ -537,8 +614,7 @@
       const p = getProfile();
       usernameInput.value = localStorage.getItem(USER_KEY) || '';
       countrySelect.value = p.country;
-      profileHeading.textContent = `Profil @${p.username} (${p.country})`;
-      updateProfileBadge();
+      updateBadges();
     }
 
     saveUserBtn.addEventListener('click', () => {
@@ -547,6 +623,7 @@
       localStorage.setItem(COUNTRY_KEY, countrySelect.value);
       initAccount();
       renderProfile();
+      renderFollowingFeed();
       saveUserBtn.textContent = 'OK';
       setTimeout(() => { saveUserBtn.textContent = 'Enregistrer'; }, 1000);
     });
@@ -569,10 +646,12 @@
       return 'Profil + Album';
     }
 
-    function updateProfileBadge() {
+    function updateBadges() {
       const p = getProfile();
-      const count = getAllFlatReviews().filter(r => r.author === p.username && isShownOnProfile(r)).length;
-      profileTabBtn.textContent = `Mon profil (${count})`;
+      const myCount = getAllFlatReviews().filter(r => r.author === p.username && isShownOnProfile(r)).length;
+      const followCount = loadFollowing().length;
+      profileTabBtn.textContent = `Mon profil (${myCount})`;
+      followingTabBtn.textContent = followCount ? `Abonnements (${followCount})` : 'Abonnements';
     }
 
     function getCoverUrl(album) {
@@ -580,8 +659,7 @@
     }
 
     function getAlbumStats(albumId) {
-      const all = loadReviews();
-      const publicList = (all[albumId] || []).filter(isShownOnAlbum);
+      const publicList = (loadReviews()[albumId] || []).filter(isShownOnAlbum);
       if (!publicList.length) return { avg: null, count: 0, list: [] };
       const sum = publicList.reduce((acc, r) => acc + r.rating, 0);
       return { avg: (sum / publicList.length).toFixed(1), count: publicList.length, list: publicList };
@@ -589,7 +667,6 @@
 
     function upsertReview(album, rating, comment, scope) {
       const p = getProfile();
-      const hashtag = getAlbumHashtag(album);
       const all = loadReviews();
       const list = all[album.id] || [];
       const filtered = list.filter(r => r.author !== p.username);
@@ -599,7 +676,7 @@
         country: p.country,
         rating,
         scope: scope || 'both',
-        hashtag,
+        hashtag: getAlbumHashtag(album),
         albumName: album.name,
         comment: comment.trim() || 'Note sans commentaire.',
         date: new Date().toISOString()
@@ -614,9 +691,8 @@
       const sorted = [...albums].sort((a, b) => {
         const sa = getAlbumStats(a.id);
         const sb = getAlbumStats(b.id);
-        if (mode === 'reviews') {
-          if (sb.count !== sa.count) return sb.count - sa.count;
-        } else if (mode === 'rating') {
+        if (mode === 'reviews' && sb.count !== sa.count) return sb.count - sa.count;
+        if (mode === 'rating') {
           const scoreA = sa.avg ? Number(sa.avg) : -1;
           const scoreB = sb.avg ? Number(sb.avg) : -1;
           if (scoreB !== scoreA) return scoreB - scoreA;
@@ -652,6 +728,75 @@
       });
     }
 
+    function renderReviewCard(r, allowFollow) {
+      const p = getProfile();
+      const following = loadFollowing();
+      const isMe = r.author === p.username;
+      const isFollowed = following.includes(r.author);
+      return `
+        <div class="review-item">
+          <div class="review-top">
+            <div class="group">
+              <span class="review-author">@${r.author} · ${r.country || 'FR'}</span>
+              ${allowFollow && !isMe ? `<button type="button" class="btn ${isFollowed ? 'following' : ''}" data-follow="${r.author}" style="padding:0.2rem 0.65rem; font-size:0.74rem;">${isFollowed ? 'Abonné' : 'Suivre'}</button>` : ''}
+            </div>
+            <span class="score">${'★'.repeat(r.rating)} (${r.rating}/5)</span>
+          </div>
+          ${r.albumName ? `<div style="font-size:0.8rem; color:var(--muted); margin-bottom:0.28rem;">Album : ${r.albumName}</div>` : ''}
+          <p class="review-text">${r.comment.replace(/</g, '&lt;')}</p>
+          <div class="group" style="margin-top:0.45rem;">
+            <span class="hashtag-pill" style="font-size:0.74rem;">${r.hashtag || '#TrillAlbum'}</span>
+            ${r.scope ? `<span class="scope-badge">${scopeLabel(r.scope)}</span>` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function bindFollowButtons(container) {
+      container.querySelectorAll('[data-follow]').forEach(btn => {
+        btn.addEventListener('click', () => toggleFollow(btn.dataset.follow));
+      });
+    }
+
+    function renderFollowingFeed() {
+      const following = loadFollowing();
+      const realReviews = getAllFlatReviews().filter(r => following.includes(r.author) && isShownOnProfile(r));
+
+      let demoRows = [];
+      if (showDemoSuggestions && albums.length) {
+        demoRows = DEMO_ACCOUNTS.map((d, i) => {
+          const alb = albums[i % albums.length];
+          return {
+            ...d,
+            albumName: alb.name,
+            hashtag: getAlbumHashtag(alb),
+            scope: 'both'
+          };
+        });
+      }
+
+      const items = [...realReviews, ...demoRows];
+
+      if (!items.length) {
+        followingFeedEl.innerHTML = `
+          <div class="empty-box">
+            Tu ne suis encore aucun compte.<br/>
+            Clique sur <strong>Afficher suggestions</strong> en haut à droite pour tester le flux Abonnements.
+          </div>
+        `;
+        return;
+      }
+
+      followingFeedEl.innerHTML = items.map(r => renderReviewCard(r, true)).join('');
+      bindFollowButtons(followingFeedEl);
+    }
+
+    toggleDemoBtn.addEventListener('click', () => {
+      showDemoSuggestions = !showDemoSuggestions;
+      toggleDemoBtn.textContent = showDemoSuggestions ? 'Masquer suggestions' : 'Afficher suggestions';
+      renderFollowingFeed();
+    });
+
     function populateProfileSelect() {
       profileAlbumSelect.innerHTML = albums.map(a =>
         `<option value="${a.id}">${a.name} — ${(a.artists || []).map(x => x.name).join(', ')}</option>`
@@ -683,10 +828,8 @@
     });
 
     copyTagBtn.addEventListener('click', async () => {
-      const tag = modalHashtag.textContent;
-      if (!tag) return;
       try {
-        await navigator.clipboard.writeText(tag);
+        await navigator.clipboard.writeText(modalHashtag.textContent);
         copyTagBtn.textContent = 'Copié';
         setTimeout(() => { copyTagBtn.textContent = 'Copier'; }, 1000);
       } catch {}
@@ -704,19 +847,8 @@
         return;
       }
 
-      modalReviewsList.innerHTML = filtered.map(r => `
-        <div class="review-item">
-          <div class="review-top">
-            <span class="review-author">@${r.author} · ${r.country || 'FR'}</span>
-            <span class="score">${'★'.repeat(r.rating)} (${r.rating}/5)</span>
-          </div>
-          <p class="review-text">${r.comment.replace(/</g, '&lt;')}</p>
-          <div class="group" style="margin-top:0.45rem;">
-            <span class="hashtag-pill" style="font-size:0.74rem;">${r.hashtag || getAlbumHashtag(album)}</span>
-            <span class="scope-badge">${scopeLabel(r.scope)}</span>
-          </div>
-        </div>
-      `).join('');
+      modalReviewsList.innerHTML = filtered.map(r => renderReviewCard(r, true)).join('');
+      bindFollowButtons(modalReviewsList);
     }
 
     function openModal(album) {
@@ -753,6 +885,7 @@
       renderModalReviews(selectedAlbum);
       renderGrid();
       renderProfile();
+      renderFollowingFeed();
     });
 
     modalCountryFilter.addEventListener('change', () => {
@@ -767,39 +900,36 @@
       profileCommentInput.value = '';
       renderGrid();
       renderProfile();
+      renderFollowingFeed();
     });
 
     function renderProfile() {
       const p = getProfile();
-      profileHeading.textContent = `Profil @${p.username} (${p.country})`;
+      const following = loadFollowing();
       const mine = getAllFlatReviews().filter(r => r.author === p.username && isShownOnProfile(r));
+
+      profileHeading.textContent = `Profil @${p.username} (${p.country})`;
+      profileStats.innerHTML = `
+        <span><strong>${mine.length}</strong> avis publiés</span>
+        <span><strong>${following.length}</strong> abonnement${following.length > 1 ? 's' : ''}</span>
+      `;
 
       if (!mine.length) {
         profileReviewsList.innerHTML = '<p style="color:var(--muted); font-size:0.88rem;">Aucun avis enregistré sur ton profil pour le moment.</p>';
         return;
       }
 
-      profileReviewsList.innerHTML = mine.map(r => `
-        <div class="review-item">
-          <div class="review-top">
-            <span class="review-author">${r.albumName || 'Album'} · ${r.country || 'FR'}</span>
-            <span class="score">${'★'.repeat(r.rating)} (${r.rating}/5)</span>
-          </div>
-          <p class="review-text">${r.comment.replace(/</g, '&lt;')}</p>
-          <div class="group" style="margin-top:0.45rem;">
-            <span class="hashtag-pill" style="font-size:0.74rem;">${r.hashtag || '#TrillAlbum'}</span>
-            <span class="scope-badge">${scopeLabel(r.scope)}</span>
-          </div>
-        </div>
-      `).join('');
+      profileReviewsList.innerHTML = mine.map(r => renderReviewCard(r, false)).join('');
     }
 
     document.querySelectorAll('[data-view]').forEach(btn => {
       btn.addEventListener('click', () => {
         const view = btn.dataset.view;
         document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('active', b === btn));
-        topView.style.display = view === 'top' ? 'block' : 'none';
+        foryouView.style.display = view === 'foryou' ? 'block' : 'none';
+        followingView.classList.toggle('active', view === 'following');
         profileView.classList.toggle('active', view === 'profile');
+        if (view === 'following') renderFollowingFeed();
         if (view === 'profile') renderProfile();
       });
     });
@@ -824,6 +954,7 @@
         statusEl.textContent = '';
         populateProfileSelect();
         renderGrid();
+        renderFollowingFeed();
       } catch (err) {
         statusEl.className = 'status error';
         statusEl.textContent = `Erreur réseau : ${err.message}`;
