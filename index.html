@@ -59,7 +59,7 @@
       border-radius: 999px;
     }
 
-    .account-box input, .account-box select, select.input-select {
+    .account-box input, .account-box select {
       background: transparent;
       border: none;
       color: var(--text);
@@ -169,7 +169,6 @@
     .score { color: var(--gold); font-weight: 700; }
     .reviews-count { color: var(--muted); }
 
-    /* Profil */
     .profile-panel {
       display: none;
       background: var(--bg-elevated);
@@ -202,6 +201,15 @@
       width: fit-content;
     }
 
+    .scope-badge {
+      font-size: 0.74rem;
+      color: var(--muted);
+      background: rgba(15, 36, 74, 0.75);
+      border: 1px solid var(--border);
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+    }
+
     select.full-select, textarea {
       width: 100%;
       border-radius: 12px;
@@ -217,7 +225,14 @@
     select.full-select:focus, textarea:focus { border-color: var(--accent); }
     textarea { min-height: 86px; resize: vertical; }
 
-    /* Modale */
+    .publish-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      align-items: center;
+      margin-bottom: 0.9rem;
+    }
+
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -300,7 +315,7 @@
     <header>
       <div class="brand">
         <h1>Trill</h1>
-        <p>Top albums récents — avis liés à ton profil et au hashtag de l’album</p>
+        <p>Top albums récents — choisis où publier ton avis avec le hashtag auto</p>
       </div>
       <div class="account-box">
         <input type="text" id="username-input" placeholder="Ton pseudo..." maxlength="24" />
@@ -333,7 +348,7 @@
     <section class="profile-panel" id="profile-view">
       <h2 id="profile-heading">Profil @Auditeur</h2>
       <p style="color:var(--muted); font-size:0.9rem; margin-top:0.25rem;">
-        Chaque avis publié ici est automatiquement rattaché au hashtag de l’album et apparaît aussi sous la fiche de l’album.
+        Le hashtag de l’album est ajouté automatiquement. Choisis si l’avis reste sur ton profil, va sous l’album, ou les deux.
       </p>
 
       <div class="profile-form">
@@ -348,8 +363,16 @@
           <button type="button" class="star-btn" data-value="5">★</button>
         </div>
 
-        <textarea id="profile-comment-input" placeholder="Écris ton avis depuis ton profil (le hashtag de l’album est ajouté automatiquement)..."></textarea>
-        <button type="button" class="btn primary" id="profile-submit-btn" style="width:fit-content;">Publier sur mon profil et l’album</button>
+        <textarea id="profile-comment-input" placeholder="Écris ton avis..."></textarea>
+
+        <div class="publish-row">
+          <select class="btn" id="profile-scope-select" aria-label="Destination de publication">
+            <option value="both">Profil + Album</option>
+            <option value="profile">Profil uniquement</option>
+            <option value="album">Album uniquement</option>
+          </select>
+          <button type="button" class="btn primary" id="profile-submit-btn">Publier</button>
+        </div>
       </div>
 
       <div class="reviews-list" id="profile-reviews-list"></div>
@@ -375,10 +398,15 @@
         <button type="button" class="star-btn" data-value="5">★</button>
       </div>
 
-      <textarea id="modal-review-input" placeholder="Donne ton avis (il sera automatiquement archivé sur ton profil avec le hashtag)..."></textarea>
+      <textarea id="modal-review-input" placeholder="Donne ton avis sur cet album..."></textarea>
 
       <div class="modal-actions">
-        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
+          <select class="btn" id="modal-scope-select" aria-label="Destination de publication">
+            <option value="both">Profil + Album</option>
+            <option value="album">Album uniquement</option>
+            <option value="profile">Profil uniquement</option>
+          </select>
           <button type="button" class="btn primary" id="modal-submit-btn">Publier</button>
           <a class="btn" id="modal-spotify-link" href="#" target="_blank" rel="noopener noreferrer">Spotify ↗</a>
         </div>
@@ -398,7 +426,7 @@
   </div>
 
   <script>
-    const REVIEWS_KEY = 'trill_reviews_v2';
+    const REVIEWS_KEY = 'trill_reviews_v3';
     const USER_KEY = 'trill_username_v2';
     const COUNTRY_KEY = 'trill_country_v2';
 
@@ -411,6 +439,7 @@
     const profileAlbumSelect = document.getElementById('profile-album-select');
     const profileHashtagPreview = document.getElementById('profile-hashtag-preview');
     const profileCommentInput = document.getElementById('profile-comment-input');
+    const profileScopeSelect = document.getElementById('profile-scope-select');
     const profileSubmitBtn = document.getElementById('profile-submit-btn');
     const profileReviewsList = document.getElementById('profile-reviews-list');
 
@@ -426,6 +455,7 @@
     const modalHashtag = document.getElementById('modal-hashtag');
     const modalSpotifyLink = document.getElementById('modal-spotify-link');
     const modalReviewInput = document.getElementById('modal-review-input');
+    const modalScopeSelect = document.getElementById('modal-scope-select');
     const modalSubmitBtn = document.getElementById('modal-submit-btn');
     const closeModalBtn = document.getElementById('close-modal-btn');
     const modalCountryFilter = document.getElementById('modal-country-filter');
@@ -496,9 +526,23 @@
       return rows.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
     }
 
+    function isShownOnProfile(r) {
+      return r.scope === 'profile' || r.scope === 'both' || !r.scope;
+    }
+
+    function isShownOnAlbum(r) {
+      return r.scope === 'album' || r.scope === 'both' || !r.scope;
+    }
+
+    function scopeLabel(scope) {
+      if (scope === 'profile') return 'Profil uniquement';
+      if (scope === 'album') return 'Album uniquement';
+      return 'Profil + Album';
+    }
+
     function updateProfileBadge() {
       const p = getProfile();
-      const count = getAllFlatReviews().filter(r => r.author === p.username).length;
+      const count = getAllFlatReviews().filter(r => r.author === p.username && isShownOnProfile(r)).length;
       profileTabBtn.textContent = `Mon profil (${count})`;
     }
 
@@ -508,13 +552,14 @@
 
     function getAlbumStats(albumId) {
       const all = loadReviews();
-      const list = all[albumId] || [];
-      if (!list.length) return { avg: null, count: 0, list: [] };
-      const sum = list.reduce((acc, r) => acc + r.rating, 0);
-      return { avg: (sum / list.length).toFixed(1), count: list.length, list };
+      const allForAlbum = all[albumId] || [];
+      const publicList = allForAlbum.filter(isShownOnAlbum);
+      if (!publicList.length) return { avg: null, count: 0, list: [] };
+      const sum = publicList.reduce((acc, r) => acc + r.rating, 0);
+      return { avg: (sum / publicList.length).toFixed(1), count: publicList.length, list: publicList };
     }
 
-    function upsertReview(album, rating, comment) {
+    function upsertReview(album, rating, comment, scope) {
       const p = getProfile();
       const hashtag = getAlbumHashtag(album);
       const all = loadReviews();
@@ -525,6 +570,7 @@
         author: p.username,
         country: p.country,
         rating,
+        scope: scope || 'both',
         hashtag,
         albumName: album.name,
         comment: comment.trim() || 'Note sans commentaire.',
@@ -610,7 +656,7 @@
         : list.filter(r => (r.country || 'FR') === p.country);
 
       if (!filtered.length) {
-        modalReviewsList.innerHTML = `<p style="color:var(--muted); font-size:0.88rem;">Aucun avis sur ce filtre (${modalCountryFilter.value === 'ALL' ? 'tous pays' : p.country}).</p>`;
+        modalReviewsList.innerHTML = `<p style="color:var(--muted); font-size:0.88rem;">Aucun avis public sous l’album sur ce filtre (${modalCountryFilter.value === 'ALL' ? 'tous pays' : p.country}).</p>`;
         return;
       }
 
@@ -621,7 +667,10 @@
             <span class="score">${'★'.repeat(r.rating)} (${r.rating}/5)</span>
           </div>
           <p class="review-text">${r.comment.replace(/</g, '&lt;')}</p>
-          <span class="hashtag-pill" style="margin-top:0.45rem; font-size:0.75rem;">${r.hashtag || getAlbumHashtag(album)}</span>
+          <div style="display:flex; gap:0.45rem; flex-wrap:wrap; margin-top:0.45rem;">
+            <span class="hashtag-pill" style="font-size:0.75rem;">${r.hashtag || getAlbumHashtag(album)}</span>
+            <span class="scope-badge">${scopeLabel(r.scope)}</span>
+          </div>
         </div>
       `).join('');
     }
@@ -640,6 +689,7 @@
       const existing = (loadReviews()[album.id] || []).find(r => r.author === p.username);
       paintStarGroup('#modal-stars', existing ? existing.rating : 0, v => { modalRating = v; });
       modalReviewInput.value = existing ? existing.comment : '';
+      modalScopeSelect.value = existing?.scope || 'both';
       renderModalReviews(album);
 
       backdrop.classList.add('open');
@@ -655,7 +705,7 @@
     modalSubmitBtn.addEventListener('click', () => {
       if (!selectedAlbum) return;
       if (!modalRating) { alert('Choisis une note entre 1 et 5 étoiles.'); return; }
-      upsertReview(selectedAlbum, modalRating, modalReviewInput.value);
+      upsertReview(selectedAlbum, modalRating, modalReviewInput.value, modalScopeSelect.value);
       renderModalReviews(selectedAlbum);
       renderGrid();
       renderProfile();
@@ -669,7 +719,7 @@
       const album = albums.find(a => a.id === profileAlbumSelect.value);
       if (!album) return;
       if (!profileRating) { alert('Choisis une note entre 1 et 5 étoiles.'); return; }
-      upsertReview(album, profileRating, profileCommentInput.value);
+      upsertReview(album, profileRating, profileCommentInput.value, profileScopeSelect.value);
       profileCommentInput.value = '';
       renderGrid();
       renderProfile();
@@ -678,10 +728,10 @@
     function renderProfile() {
       const p = getProfile();
       profileHeading.textContent = `Profil @${p.username} (${p.country})`;
-      const mine = getAllFlatReviews().filter(r => r.author === p.username);
+      const mine = getAllFlatReviews().filter(r => r.author === p.username && isShownOnProfile(r));
 
       if (!mine.length) {
-        profileReviewsList.innerHTML = '<p style="color:var(--muted); font-size:0.9rem;">Tu n’as encore publié aucun avis.</p>';
+        profileReviewsList.innerHTML = '<p style="color:var(--muted); font-size:0.9rem;">Aucun avis enregistré sur ton profil pour le moment.</p>';
         return;
       }
 
@@ -692,7 +742,10 @@
             <span class="score">${'★'.repeat(r.rating)} (${r.rating}/5)</span>
           </div>
           <p class="review-text">${r.comment.replace(/</g, '&lt;')}</p>
-          <span class="hashtag-pill" style="margin-top:0.45rem; font-size:0.75rem;">${r.hashtag || '#TrillAlbum'}</span>
+          <div style="display:flex; gap:0.45rem; flex-wrap:wrap; margin-top:0.45rem;">
+            <span class="hashtag-pill" style="font-size:0.75rem;">${r.hashtag || '#TrillAlbum'}</span>
+            <span class="scope-badge">${scopeLabel(r.scope)}</span>
+          </div>
         </div>
       `).join('');
     }
