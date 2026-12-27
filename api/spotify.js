@@ -33,15 +33,16 @@ export default async function handler(req, res) {
       return res.status(500).json({ error: 'Impossible de récupérer le token Spotify', details: tokenData });
     }
 
-    const headers = { Authorization: `Bearer ${tokenData.access_token}` };
+    const query = (q && String(q).trim()) || 'year:2026';
+    const endpoint = `https://api.spotify.com/v1/search?q=${encodeURIComponent(query)}&type=album&market=${encodeURIComponent(market)}&limit=${safeLimit}`;
 
-    const endpoint = q
-      ? `https://api.spotify.com/v1/search?q=${encodeURIComponent(q)}&type=album&market=${encodeURIComponent(market)}&limit=${safeLimit}`
-      : `https://api.spotify.com/v1/browse/new-releases?country=${encodeURIComponent(market)}&limit=${safeLimit}`;
+    const spotifyResponse = await fetch(endpoint, {
+      headers: {
+        Authorization: `Bearer ${tokenData.access_token}`,
+      },
+    });
 
-    const spotifyResponse = await fetch(endpoint, { headers });
     const rawText = await spotifyResponse.text();
-
     let data;
     try {
       data = JSON.parse(rawText);
@@ -49,34 +50,16 @@ export default async function handler(req, res) {
       return res.status(502).json({ error: 'Réponse invalide de Spotify', details: rawText });
     }
 
-    let albums = data.albums?.items || [];
-
-    // Secours si new-releases renvoie vide sur le marché demandé
-    if (!q && albums.length === 0) {
-      const fallbackRes = await fetch(
-        `https://api.spotify.com/v1/search?q=year:2026&type=album&market=${encodeURIComponent(market)}&limit=${safeLimit}`,
-        { headers }
-      );
-      if (fallbackRes.ok) {
-        const fallbackData = await fallbackRes.json();
-        albums = fallbackData.albums?.items || [];
-      }
-    }
-
-    // Normalise les pochettes pour garantir une URL exploitable
-    const normalized = albums.map((album) => {
-      const bestImage =
+    const albums = (data.albums?.items || []).map((album) => ({
+      ...album,
+      cover_url:
         album.images?.[0]?.url ||
         album.images?.[1]?.url ||
         album.images?.[2]?.url ||
-        '';
-      return {
-        ...album,
-        cover_url: bestImage,
-      };
-    });
+        '',
+    }));
 
-    return res.status(spotifyResponse.status).json({ albums: normalized });
+    return res.status(spotifyResponse.status).json({ albums });
   } catch (error) {
     return res.status(500).json({ error: error.message });
   }
