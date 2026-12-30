@@ -1,27 +1,97 @@
-// api/albums.js
-// Pochettes via l'API de recherche iTunes : aucune clé nécessaire.
-export default async function handler(req, res) {
-  const q = String(req.query.q || "").trim() || "rap français";
-  const url = "https://itunes.apple.com/search?" + new URLSearchParams({
-    term: q, country: "FR", media: "music", entity: "album", limit: "24",
-  });
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trill : les albums de hip-hop notés et débattus</title>
+<style>
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap");
 
+:root {
+  --fond-haut: #2a2a33;
+  --fond-bas: #18181e;
+  --marine: #1f2a52;
+  --violet: #8577c9;
+  --texte: #eeecf4;
+  --discret: #aaa7b8;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  min-height: 100vh;
+  background: linear-gradient(var(--fond-haut), var(--fond-bas)) fixed;
+  color: var(--texte);
+  font-family: "Bricolage Grotesque", system-ui, sans-serif;
+}
+main { max-width: 1000px; margin: auto; padding: 24px 16px; }
+header { background: var(--marine); border-radius: 14px; padding: 28px 20px; margin-bottom: 28px; }
+h1 { font-size: 4rem; font-weight: 800; line-height: 1; }
+header p { margin: 6px 0 20px; }
+form { display: flex; gap: 8px; max-width: 460px; }
+input, button { font: inherit; border-radius: 8px; border: 0; padding: 10px 14px; }
+input { flex: 1; min-width: 0; background: var(--fond-bas); color: var(--texte); }
+button { background: var(--violet); color: #14121f; font-weight: 600; cursor: pointer; }
+ul { list-style: none; display: grid; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+a { color: inherit; text-decoration: none; display: block; }
+img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 6px; margin-bottom: 8px; }
+strong, a span { display: block; }
+a span { color: var(--discret); font-size: .9rem; }
+:focus-visible { outline: 3px solid var(--violet); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Trill</h1>
+    <p>Notez les albums, défendez votre avis.</p>
+    <form id="recherche">
+      <input id="q" placeholder="Artiste ou album" aria-label="Artiste ou album">
+      <button>Chercher</button>
+    </form>
+  </header>
+  <p id="message" role="status"></p>
+  <ul id="albums"></ul>
+</main>
+<script>
+const liste = document.getElementById("albums");
+const message = document.getElementById("message");
+
+function creer(balise, texte) {
+  const el = document.createElement(balise);
+  if (texte) el.textContent = texte;
+  return el;
+}
+
+async function charger(q = "") {
+  message.textContent = "Chargement des albums…";
   try {
-    const reponse = await fetch(url);
-    if (!reponse.ok) throw new Error(`iTunes a répondu ${reponse.status}`);
-    const data = await reponse.json();
-
-    res.setHeader("Cache-Control", "s-maxage=86400"); // cache 24 h
-    res.status(200).json(data.results.map((a) => ({
-      id: a.collectionId,
-      title: a.collectionName,
-      artist: a.artistName,
-      year: a.releaseDate?.slice(0, 4),
-      cover: a.artworkUrl100?.replace("100x100", "600x600"),
-      link: a.collectionViewUrl,
-    })));
-  } catch (e) {
-    console.error(e);
-    res.status(502).json({ error: e.message });
+    const res = await fetch("/api/albums?q=" + encodeURIComponent(q));
+    if (!res.ok) throw new Error();
+    const albums = await res.json();
+    liste.replaceChildren(...albums.map((a) => {
+      const li = creer("li");
+      const lien = creer("a");
+      lien.href = a.link;
+      lien.target = "_blank";
+      const img = creer("img");
+      img.src = a.cover;
+      img.alt = "Pochette de " + a.title;
+      img.loading = "lazy";
+      lien.append(img, creer("strong", a.title), creer("span", a.artist + ", " + a.year));
+      li.append(lien);
+      return li;
+    }));
+    message.textContent = albums.length ? "" : "Aucun album trouvé. Essayez un autre artiste.";
+  } catch {
+    message.textContent = "Impossible de charger les albums. Réessayez dans une minute.";
   }
 }
+
+document.getElementById("recherche").addEventListener("submit", (e) => {
+  e.preventDefault();
+  charger(document.getElementById("q").value);
+});
+charger();
+</script>
+</body>
+</html>
