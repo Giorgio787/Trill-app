@@ -4,117 +4,96 @@ const HIPHOP_SEEDS = [
   "Alpha Wann",
   "Freeze Corleone",
   "Tyler, The Creator",
-  "MF DOOM",
-  "J Dilla",
-  "Little Simz",
   "Damso",
   "Ninho",
   "Denzel Curry",
-  "Freddie Gibbs"
+  "Freddie Gibbs",
+  "Travis Scott"
 ];
 
-function normaliserCle(titre, artiste) {
-  return `${(artiste || "").toLowerCase().trim()}::${(titre || "").toLowerCase().trim()}`;
-}
+let cacheToken = { token: null, expireAt: 0 };
 
-async function fetchJson(url, headers = {}) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 5000);
-  try {
-    const res = await fetch(url, {
-      signal: controller.signal,
-      headers: {
-        "User-Agent": "TrillApp/1.0 (https://trill-app-six.vercel.app)",
-        ...headers
-      }
-    });
-    if (!res.ok) return null;
-    return await res.json();
-  } catch {
-    return null;
-  } finally {
-    clearTimeout(timer);
+async function getSpotifyToken() {
+  if (cacheToken.token && Date.now() < cacheToken.expireAt) {
+    return cacheToken.token;
   }
+
+  const clientId = process.env.SPOTIFY_CLIENT_ID;
+  const clientSecret = process.env.SPOTIFY_CLIENT_SECRET;
+  if (!clientId || !clientSecret) {
+    throw new Error("Clés Spotify manquantes sur Vercel");
+  }
+
+  const auth = Buffer.from(`${clientId}:${clientSecret}`).toString("base64");
+  const res = await fetch("https://accounts.spotify.com/api/token", {
+    method: "POST",
+    headers: {
+      Authorization: `Basic ${auth}`,
+      "Content-Type": "application/x-www-form-urlencoded"
+    },
+    body: "grant_type=client_credentials"
+  });
+
+  if (!res.ok) {
+    throw new Error("Erreur d'authentification Spotify");
+  }
+
+  const data = await res.json();
+  cacheToken = {
+    token: data.access_token,
+    expireAt: Date.now() + (data.expires_in - 60) * 1000
+  };
+  return cacheToken.token;
 }
 
-async function chercherItunes(q, limit = 30) {
-  const url = `https://itunes.apple.com/search?term=${encodeURIComponent(q)}&entity=album&limit=${limit}`;
-  const data = await fetchJson(url);
-  if (!Array.isArray(data?.results)) return [];
-  return data.results.map((item) => ({
-    title: item.collectionName || "",
-    artist: item.artistName || "",
-    year: item.releaseDate ? String(item.releaseDate).slice(0, 4) : "",
-    cover: item.artworkUrl100 ? item.artworkUrl100.replace("100x100bb", "600x600bb") : "",
-    link: item.collectionViewUrl || "",
-    genre: item.primaryGenreName || ""
-  }));
-}
+async function chercherSpotify(token, q, limit = 50) {
+  const url = `https://api.spotify.com/v1/search?q=${encodeURIComponent(q)}&type=album&market=FR&limit=${limit}`;
+  const res = await fetch(url, {
+    headers: { Authorization: `Bearer ${token}` }
+  });
+  if (!res.ok) return [];
+  const data = await res.json();
+  const items = data?.albums?.items || [];
 
-async function chercherDeezer(q, limit = 25) {
-  const url = `https://api.deezer.com/search/album?q=${encodeURIComponent(q)}&limit=${limit}`;
-  const data = await fetchJson(url);
-  if (!Array.isArray(data?.data)) return [];
-  return data.data.map((item) => ({
-    title: item.title || "",
-    artist: item.artist?.name || "",
+  return items.map((item) => ({
+    title: item.name || "",
+    artist: item.artists?.map((a) => a.name).join(", ") || "",
     year: item.release_date ? String(item.release_date).slice(0, 4) : "",
-    cover: item.cover_xl || item.cover_big || item.cover_medium || "",
-    link: item.link || "",
+    cover: item.images?.[0]?.url || item.images?.[1]?.url || "",
+    link: item.external_urls?.spotify || "",
     genre: ""
   }));
 }
 
-async function chercherMusicBrainz(q, limit = 15) {
-  const url = `https://musicbrainz.org/ws/2/release-group?query=${encodeURIComponent(q)}&fmt=json&limit=${limit}`;
-  const data = await fetchJson(url, { Accept: "application/json" });
-  const groups = data?.["release-groups"];
-  if (!Array.isArray(groups)) return [];
-  return groups.map((rg) => {
-    const artist = rg["artist-credit"]?.[0]?.name || "";
-    const year = rg["first-release-date"] ? String(rg["first-release-date"]).slice(0, 4) : "";
-    const mbid = rg.id || "";
-    return {
-      title: rg.title || "",
-      artist,
-      year,
-      cover: mbid ? `https://coverartarchive.org/release-group/${mbid}/front-500` : "",
-      link: mbid ? `https://musicbrainz.org/release-group/${mbid}` : "",
-      genre: ""
-    };
-  });
-}
-
 export default async function handler(req, res) {
-  const q = String(req.query?.q || "").trim();
+  try {
+    const token = await getSpotifyToken();
+    const q = String(req.query?.q || "").trim();
 
-  let items = [];
-  if (q) {
-    const [itunes, deezer, mb] = await Promise.all([
-      chercherItunes(q, 35),
-      chercherDeezer(q, 25),
-      chercherMusicBrainz(q, 15)
-    ]);
-    items = [...itunes, ...deezer, ...mb];
-  } else {
-    const picks = HIPHOP_SEEDS.sort(() => Math.random() - 0.5).slice(0, 4);
-    const results = await Promise.all(
-      picks.map((seed) => chercherItunes(seed, 8))
-    );
-    items = results.flat();
+    let albums = [];
+    if (q) {
+      albums = await chercherSpotify(token, q, 50);
+    } else {
+      const picks = [...HIPHOP_SEEDS].sort(() => Math.random() - 0.5).slice(0, 4);
+      const results = await Promise.all(
+        picks.map((seed) => chercherSpotify(token, `artist:${seed}`, 10))
+      );
+      albums = results.flat();
+    }
+
+    const vues = new Set();
+    const dedupliques = [];
+    for (const a of albums) {
+      if (!a.title || !a.artist) continue;
+      const cle = `${a.artist.toLowerCase()}::${a.title.toLowerCase()}`;
+      if (vues.has(cle)) continue;
+      vues.add(cle);
+      dedupliques.push(a);
+    }
+
+    res.setHeader("Cache-Control", "s-maxage=300, stale-while-revalidate=600");
+    return res.status(200).json(dedupliques);
+  } catch (err) {
+    return res.status(500).json({ error: err.message || "Erreur Spotify" });
   }
-
-  const vues = new Set();
-  const dedupliques = [];
-  for (const item of items) {
-    if (!item.title || !item.artist) continue;
-    const cle = normaliserCle(item.title, item.artist);
-    if (vues.has(cle)) continue;
-    vues.add(cle);
-    dedupliques.push(item);
-    if (dedupliques.length >= 60) break;
-  }
-
-  res.setHeader("Cache-Control", "s-maxage=300, stale-while-revalidate=600");
-  return res.status(200).json(dedupliques);
 }
