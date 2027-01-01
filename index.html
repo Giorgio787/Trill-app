@@ -23,7 +23,7 @@ body {
   color: var(--texte);
   font-family: "Manrope", system-ui, sans-serif;
 }
-main { max-width: 1000px; margin: auto; padding: 24px 16px; }
+main { max-width: 1000px; margin: auto; padding: 24px 16px 48px; }
 header {
   background: var(--carte);
   border: 1px solid rgba(241, 239, 248, 0.08);
@@ -39,6 +39,7 @@ header {
   flex-wrap: wrap;
 }
 h1 { font-size: clamp(2.2rem, 6vw, 3.6rem); font-weight: 800; line-height: 1; }
+h2.section-titre { font-size: 1.25rem; font-weight: 800; margin: 32px 0 14px; }
 .compte-zone { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .badge-handle {
   background: rgba(154, 137, 224, 0.16);
@@ -51,20 +52,20 @@ h1 { font-size: clamp(2.2rem, 6vw, 3.6rem); font-weight: 800; line-height: 1; }
 }
 header p { margin: 8px 0 20px; color: var(--discret); }
 form.recherche { display: flex; gap: 8px; max-width: 480px; }
-input, button {
+input, button, textarea, select {
   font: inherit;
   border-radius: 10px;
   border: 0;
   padding: 11px 14px;
   min-height: 44px;
 }
-input {
-  flex: 1;
-  min-width: 0;
+input, textarea, select {
   background: var(--fond);
   color: var(--texte);
   border: 1px solid rgba(241, 239, 248, 0.12);
 }
+input { flex: 1; min-width: 0; }
+textarea { width: 100%; min-height: 92px; resize: vertical; }
 button {
   background: var(--violet);
   color: #111116;
@@ -89,16 +90,47 @@ ul.albums li {
   border-radius: 14px;
   padding: 10px;
   border: 1px solid rgba(241, 239, 248, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.12s ease;
 }
-a { color: inherit; text-decoration: none; display: block; }
-img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; margin-bottom: 8px; }
-strong, a span { display: block; }
-a span { color: var(--discret); font-size: 0.9rem; margin-top: 2px; }
+ul.albums li:hover { transform: translateY(-2px); border-color: rgba(154, 137, 224, 0.5); }
+ul.albums img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; display: block; }
+ul.albums strong { display: block; font-size: 0.96rem; line-height: 1.25; }
+ul.albums span.meta { display: block; color: var(--discret); font-size: 0.85rem; }
+.album-note-badge {
+  display: inline-block;
+  margin-top: auto;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--violet);
+}
+
+.fil-avis { display: grid; gap: 12px; }
+.avis-carte {
+  background: var(--carte);
+  border: 1px solid rgba(241, 239, 248, 0.08);
+  border-radius: 14px;
+  padding: 14px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.avis-carte img { width: 52px; height: 52px; border-radius: 8px; object-fit: cover; flex: 0 0 auto; }
+.avis-corps { flex: 1; min-width: 0; }
+.avis-entete { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+.avis-handle { font-weight: 800; color: var(--violet); font-size: 0.94rem; }
+.avis-album { color: var(--discret); font-size: 0.85rem; }
+.avis-note { font-weight: 800; font-size: 0.92rem; }
+.avis-texte { margin-top: 6px; font-size: 0.95rem; line-height: 1.45; white-space: pre-wrap; word-break: break-word; }
+
 :focus-visible { outline: 3px solid var(--violet); outline-offset: 2px; }
 
 dialog {
   margin: auto;
-  width: min(440px, calc(100vw - 24px));
+  width: min(460px, calc(100vw - 24px));
   background: var(--carte);
   color: var(--texte);
   border: 1px solid rgba(241, 239, 248, 0.14);
@@ -106,7 +138,7 @@ dialog {
   padding: 22px;
 }
 dialog::backdrop { background: rgba(10, 10, 16, 0.72); }
-.modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.modal-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 14px; }
 .modal-form { display: grid; gap: 12px; }
 .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
 .tabs button { flex: 1; }
@@ -114,6 +146,9 @@ dialog::backdrop { background: rgba(10, 10, 16, 0.72); }
 .check input { width: 20px; height: 20px; min-height: 20px; flex: 0 0 auto; margin-top: 2px; }
 .erreur { color: #ff8c9a; font-size: 0.9rem; min-height: 1.2em; }
 .info { color: #b8f2c8; font-size: 0.9rem; min-height: 1.2em; }
+.modal-album-preview { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; }
+.modal-album-preview img { width: 64px; height: 64px; border-radius: 10px; object-fit: cover; flex: 0 0 auto; }
+.lien-externe { color: var(--violet); font-size: 0.85rem; text-decoration: none; display: inline-block; margin-top: 4px; }
 </style>
 </head>
 <body>
@@ -131,8 +166,14 @@ dialog::backdrop { background: rgba(10, 10, 16, 0.72); }
       <button type="submit">Chercher</button>
     </form>
   </header>
+
   <p id="message" role="status"></p>
   <ul class="albums" id="albums"></ul>
+
+  <h2 class="section-titre">Derniers avis</h2>
+  <div class="fil-avis" id="fil-avis">
+    <p style="color:var(--discret);">Chargement des avis…</p>
+  </div>
 </main>
 
 <dialog id="modal-auth">
@@ -172,6 +213,39 @@ dialog::backdrop { background: rgba(10, 10, 16, 0.72); }
   </form>
 </dialog>
 
+<dialog id="modal-avis">
+  <div class="modal-head">
+    <h2>Noter cet album</h2>
+    <button type="button" class="secondaire" id="fermer-avis" aria-label="Fermer">✕</button>
+  </div>
+  <div class="modal-album-preview">
+    <img id="avis-cover" src="" alt="">
+    <div>
+      <strong id="avis-titre"></strong>
+      <div id="avis-artiste" style="color:var(--discret);font-size:0.9rem;"></div>
+      <a id="avis-lien" class="lien-externe" href="#" target="_blank" rel="noopener noreferrer">Ouvrir sur la plateforme ↗</a>
+    </div>
+  </div>
+  <form class="modal-form" id="form-avis">
+    <label for="avis-note" style="font-size:0.92rem;color:var(--discret);">Ta note (sur 10)</label>
+    <select id="avis-note" required>
+      <option value="10">10 / 10 — Classique</option>
+      <option value="9">9 / 10 — Exceptionnel</option>
+      <option value="8" selected>8 / 10 — Très bon</option>
+      <option value="7">7 / 10 — Bon</option>
+      <option value="6">6 / 10 — Correct</option>
+      <option value="5">5 / 10 — Moyen</option>
+      <option value="4">4 / 10 — Décevant</option>
+      <option value="3">3 / 10 — Faible</option>
+      <option value="2">2 / 10 — Mauvais</option>
+      <option value="1">1 / 10 — À éviter</option>
+    </select>
+    <textarea id="avis-commentaire" maxlength="500" placeholder="Ton avis en quelques lignes (500 caractères max.)" required></textarea>
+    <p class="erreur" id="avis-erreur" role="alert"></p>
+    <button type="submit">Publier mon avis</button>
+  </form>
+</dialog>
+
 <script type="module">
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
@@ -184,6 +258,7 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const liste = document.getElementById("albums");
 const message = document.getElementById("message");
 const compteZone = document.getElementById("compte-zone");
+const filAvis = document.getElementById("fil-avis");
 
 const modalAuth = document.getElementById("modal-auth");
 const formAuth = document.getElementById("form-auth");
@@ -200,18 +275,31 @@ const formHandle = document.getElementById("form-handle");
 const handleInput = document.getElementById("handle-input");
 const handleErreur = document.getElementById("handle-erreur");
 
+const modalAvis = document.getElementById("modal-avis");
+const formAvis = document.getElementById("form-avis");
+const avisNote = document.getElementById("avis-note");
+const avisCommentaire = document.getElementById("avis-commentaire");
+const avisErreur = document.getElementById("avis-erreur");
+
 let modeInscription = false;
 let utilisateurActuel = null;
 let profilActuel = null;
+let albumSelectionne = null;
+let statsNotes = {};
+let albumsAffiches = [];
 
 function creer(balise, texte) {
   const el = document.createElement(balise);
-  if (texte) el.textContent = texte;
+  if (texte !== undefined) el.textContent = texte;
   return el;
 }
 
 function nettoyerHandle(val) {
   return val.trim().toLowerCase().replace(/^@+/, "");
+}
+
+function cleAlbum(a) {
+  return (a.link || (a.artist + "::" + a.title)).toLowerCase().trim();
 }
 
 function setModeAuth(inscription) {
@@ -288,8 +376,149 @@ async function chargerProfil(user) {
   }
 }
 
+function ouvrirModalAvis(album) {
+  if (!utilisateurActuel) {
+    setModeAuth(false);
+    modalAuth.showModal();
+    return;
+  }
+  if (!profilActuel?.handle) {
+    handleErreur.textContent = "";
+    handleInput.value = "";
+    modalHandle.showModal();
+    return;
+  }
+  albumSelectionne = album;
+  avisErreur.textContent = "";
+  document.getElementById("avis-cover").src = album.cover || "";
+  document.getElementById("avis-cover").alt = "Pochette de " + album.title;
+  document.getElementById("avis-titre").textContent = album.title;
+  document.getElementById("avis-artiste").textContent = album.artist + (album.year ? ", " + album.year : "");
+  const lien = document.getElementById("avis-lien");
+  lien.href = album.link || "#";
+  avisNote.value = "8";
+  avisCommentaire.value = "";
+  modalAvis.showModal();
+}
+
+function rendreAlbums() {
+  liste.replaceChildren(...albumsAffiches.map((a) => {
+    const li = creer("li");
+    li.tabIndex = 0;
+    li.setAttribute("role", "button");
+    li.setAttribute("aria-label", "Noter " + a.title + " de " + a.artist);
+
+    const img = creer("img");
+    img.src = a.cover;
+    img.alt = "Pochette de " + a.title;
+    img.loading = "lazy";
+
+    const titre = creer("strong", a.title);
+    const meta = creer("span", a.artist + (a.year ? ", " + a.year : ""));
+    meta.className = "meta";
+
+    const stat = statsNotes[cleAlbum(a)];
+    const badge = creer(
+      "span",
+      stat ? (stat.moyenne.toFixed(1).replace(".", ",") + "/10 (" + stat.count + ")") : "Noter cet album"
+    );
+    badge.className = "album-note-badge";
+
+    li.append(img, titre, meta, badge);
+    li.addEventListener("click", () => ouvrirModalAvis(a));
+    li.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        ouvrirModalAvis(a);
+      }
+    });
+    return li;
+  }));
+}
+
+async function chargerAvis() {
+  const { data: avis, error } = await supabase
+    .from("avis")
+    .select("id, user_id, album_key, album_title, album_artist, album_cover, note, commentaire, created_at")
+    .order("created_at", { ascending: false })
+    .limit(40);
+
+  if (error) {
+    filAvis.replaceChildren(creer("p", "Impossible de charger les avis."));
+    return;
+  }
+
+  statsNotes = {};
+  const cumul = {};
+  for (const item of (avis || [])) {
+    if (!cumul[item.album_key]) cumul[item.album_key] = { sum: 0, count: 0 };
+    cumul[item.album_key].sum += Number(item.note);
+    cumul[item.album_key].count += 1;
+  }
+  for (const [k, v] of Object.entries(cumul)) {
+    statsNotes[k] = { moyenne: v.sum / v.count, count: v.count };
+  }
+  if (albumsAffiches.length) rendreAlbums();
+
+  if (!avis || !avis.length) {
+    const p = creer("p", "Aucun avis pour l'instant. Clique sur un album pour poster le premier.");
+    p.style.color = "var(--discret)";
+    filAvis.replaceChildren(p);
+    return;
+  }
+
+  const userIds = [...new Set(avis.map((a) => a.user_id))];
+  const { data: profils } = await supabase
+    .from("profils")
+    .select("id, handle")
+    .in("id", userIds);
+
+  const mapHandles = {};
+  for (const p of (profils || [])) {
+    mapHandles[p.id] = p.handle;
+  }
+
+  filAvis.replaceChildren(...avis.map((a) => {
+    const card = creer("article");
+    card.className = "avis-carte";
+
+    if (a.album_cover) {
+      const img = creer("img");
+      img.src = a.album_cover;
+      img.alt = "Pochette de " + a.album_title;
+      card.append(img);
+    }
+
+    const corps = creer("div");
+    corps.className = "avis-corps";
+
+    const entete = creer("div");
+    entete.className = "avis-entete";
+
+    const gauche = creer("div");
+    const h = creer("span", mapHandles[a.user_id] ? "@" + mapHandles[a.user_id] : "@membre");
+    h.className = "avis-handle";
+    const alb = creer("span", " · " + a.album_title + " (" + a.album_artist + ")");
+    alb.className = "avis-album";
+    gauche.append(h, alb);
+
+    const n = creer("span", a.note + "/10");
+    n.className = "avis-note";
+
+    entete.append(gauche, n);
+
+    const txt = creer("p", a.commentaire);
+    txt.className = "avis-texte";
+
+    corps.append(entete, txt);
+    card.append(corps);
+    return card;
+  }));
+}
+
 document.getElementById("fermer-auth").addEventListener("click", () => modalAuth.close());
 document.getElementById("fermer-handle").addEventListener("click", () => modalHandle.close());
+document.getElementById("fermer-avis").addEventListener("click", () => modalAvis.close());
 tabLogin.addEventListener("click", () => setModeAuth(false));
 tabSignup.addEventListener("click", () => setModeAuth(true));
 
@@ -376,6 +605,43 @@ formHandle.addEventListener("submit", async (e) => {
   profilActuel = { id: utilisateurActuel.id, handle };
   rendreCompte();
   modalHandle.close();
+  await chargerAvis();
+});
+
+formAvis.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  avisErreur.textContent = "";
+  if (!utilisateurActuel || !albumSelectionne) return;
+
+  const note = Number(avisNote.value);
+  const commentaire = avisCommentaire.value.trim();
+  if (!commentaire) {
+    avisErreur.textContent = "Écris au moins quelques mots pour ton avis.";
+    return;
+  }
+
+  const { error } = await supabase
+    .from("avis")
+    .upsert(
+      {
+        user_id: utilisateurActuel.id,
+        album_key: cleAlbum(albumSelectionne),
+        album_title: albumSelectionne.title,
+        album_artist: albumSelectionne.artist,
+        album_cover: albumSelectionne.cover || null,
+        note,
+        commentaire
+      },
+      { onConflict: "user_id,album_key" }
+    );
+
+  if (error) {
+    avisErreur.textContent = "Publication impossible : " + error.message;
+    return;
+  }
+
+  modalAvis.close();
+  await chargerAvis();
 });
 
 async function charger(q = "") {
@@ -383,22 +649,9 @@ async function charger(q = "") {
   try {
     const res = await fetch("/api/albums?q=" + encodeURIComponent(q));
     if (!res.ok) throw new Error();
-    const albums = await res.json();
-    liste.replaceChildren(...albums.map((a) => {
-      const li = creer("li");
-      const lien = creer("a");
-      lien.href = a.link;
-      lien.target = "_blank";
-      lien.rel = "noopener noreferrer";
-      const img = creer("img");
-      img.src = a.cover;
-      img.alt = "Pochette de " + a.title;
-      img.loading = "lazy";
-      lien.append(img, creer("strong", a.title), creer("span", a.artist + ", " + a.year));
-      li.append(lien);
-      return li;
-    }));
-    message.textContent = albums.length ? "" : "Aucun album trouvé. Essayez un autre artiste.";
+    albumsAffiches = await res.json();
+    rendreAlbums();
+    message.textContent = albumsAffiches.length ? "" : "Aucun album trouvé. Essayez un autre artiste.";
   } catch {
     message.textContent = "Impossible de charger les albums. Réessayez dans une minute.";
   }
@@ -416,7 +669,7 @@ supabase.auth.onAuthStateChange((_event, newSession) => {
   chargerProfil(newSession?.user ?? null);
 });
 
-charger();
+await Promise.all([charger(), chargerAvis()]);
 </script>
 </body>
 </html>
