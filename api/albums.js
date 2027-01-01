@@ -1,14 +1,14 @@
-const HIPHOP_SEEDS = [
-  "Kendrick Lamar",
-  "Laylow",
-  "Alpha Wann",
-  "Freeze Corleone",
-  "Tyler, The Creator",
-  "Damso",
-  "Ninho",
-  "Denzel Curry",
-  "Freddie Gibbs",
-  "Travis Scott"
+const NOTABLE_US_ALBUMS = [
+  { artist: "Drake", album: "Take Care" },
+  { artist: "Kanye West", album: "Graduation" },
+  { artist: "YoungBoy Never Broke Again", album: "AI YoungBoy 2" },
+  { artist: "Don Toliver", album: "Heaven Or Hell" },
+  { artist: "Future", album: "DS2" },
+  { artist: "Kendrick Lamar", album: "good kid, m.A.A.d city" },
+  { artist: "Travis Scott", album: "ASTROWORLD" },
+  { artist: "J. Cole", album: "2014 Forest Hills Drive" },
+  { artist: "Lil Baby", album: "My Turn" },
+  { artist: "Juice WRLD", album: "Goodbye & Good Riddance" }
 ];
 
 let cacheToken = { token: null, expireAt: 0 };
@@ -47,8 +47,9 @@ async function getSpotifyToken() {
   return cacheToken.token;
 }
 
-async function chercherSpotify(token, q, limit = 20) {
-  const url = `https://api.spotify.com/v1/search?q=${encodeURIComponent(q)}&type=album&market=FR&limit=${limit}`;
+async function chercherSpotify(token, q, limit = 10, offset = 0) {
+  const safeLimit = Math.min(10, Math.max(1, Number(limit) || 10));
+  const url = `https://api.spotify.com/v1/search?q=${encodeURIComponent(q)}&type=album&market=FR&limit=${safeLimit}&offset=${offset}`;
   const res = await fetch(url, {
     headers: { Authorization: `Bearer ${token}` }
   });
@@ -76,11 +77,16 @@ export default async function handler(req, res) {
 
     let albums = [];
     if (q) {
-      albums = await chercherSpotify(token, q, 20);
+      const [page1, page2] = await Promise.all([
+        chercherSpotify(token, q, 10, 0),
+        chercherSpotify(token, q, 10, 10)
+      ]);
+      albums = [...page1, ...page2];
     } else {
-      const picks = [...HIPHOP_SEEDS].sort(() => Math.random() - 0.5).slice(0, 3);
       const results = await Promise.all(
-        picks.map((seed) => chercherSpotify(token, `artist:${seed}`, 10))
+        NOTABLE_US_ALBUMS.map(({ artist, album }) =>
+          chercherSpotify(token, `album:${album} artist:${artist}`, 1, 0)
+        )
       );
       albums = results.flat();
     }
