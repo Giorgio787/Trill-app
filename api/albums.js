@@ -35,7 +35,8 @@ async function getSpotifyToken() {
   });
 
   if (!res.ok) {
-    throw new Error("Erreur d'authentification Spotify");
+    const txt = await res.text();
+    throw new Error(`Erreur auth Spotify (${res.status}): ${txt}`);
   }
 
   const data = await res.json();
@@ -46,12 +47,15 @@ async function getSpotifyToken() {
   return cacheToken.token;
 }
 
-async function chercherSpotify(token, q, limit = 50) {
+async function chercherSpotify(token, q, limit = 20) {
   const url = `https://api.spotify.com/v1/search?q=${encodeURIComponent(q)}&type=album&market=FR&limit=${limit}`;
   const res = await fetch(url, {
     headers: { Authorization: `Bearer ${token}` }
   });
-  if (!res.ok) return [];
+  if (!res.ok) {
+    const txt = await res.text();
+    throw new Error(`Erreur recherche Spotify (${res.status}): ${txt}`);
+  }
   const data = await res.json();
   const items = data?.albums?.items || [];
 
@@ -72,9 +76,9 @@ export default async function handler(req, res) {
 
     let albums = [];
     if (q) {
-      albums = await chercherSpotify(token, q, 50);
+      albums = await chercherSpotify(token, q, 20);
     } else {
-      const picks = [...HIPHOP_SEEDS].sort(() => Math.random() - 0.5).slice(0, 4);
+      const picks = [...HIPHOP_SEEDS].sort(() => Math.random() - 0.5).slice(0, 3);
       const results = await Promise.all(
         picks.map((seed) => chercherSpotify(token, `artist:${seed}`, 10))
       );
