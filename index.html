@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Trill : les albums de hip-hop notés et débattus</title>
+<title>Trill : albums notés et débattus (focus hip-hop, tous styles)</title>
 <style>
 @import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap");
 
@@ -29,7 +29,7 @@ header {
   border: 1px solid rgba(241, 239, 248, 0.08);
   border-radius: 16px;
   padding: 24px 20px;
-  margin-bottom: 28px;
+  margin-bottom: 18px;
 }
 .topbar {
   display: flex;
@@ -52,14 +52,14 @@ h2.section-titre { font-size: 1.25rem; font-weight: 800; margin: 32px 0 14px; }
 }
 header p { margin: 8px 0 20px; color: var(--discret); }
 form.recherche { display: flex; gap: 8px; max-width: 480px; }
-input, button, textarea {
+input, button, textarea, select {
   font: inherit;
   border-radius: 10px;
   border: 0;
   padding: 11px 14px;
   min-height: 44px;
 }
-input, textarea {
+input, textarea, select {
   background: var(--fond);
   color: var(--texte);
   border: 1px solid rgba(241, 239, 248, 0.12);
@@ -78,6 +78,57 @@ button.secondaire {
   border: 1px solid rgba(241, 239, 248, 0.22);
   font-weight: 600;
 }
+
+.onglets-tops {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+.onglet-btn {
+  background: var(--carte);
+  color: var(--discret);
+  border: 1px solid rgba(241, 239, 248, 0.12);
+  border-radius: 999px;
+  padding: 9px 16px;
+  min-height: 40px;
+  font-weight: 700;
+}
+.onglet-btn.actif {
+  background: rgba(154, 137, 224, 0.2);
+  color: var(--texte);
+  border-color: var(--violet);
+}
+
+.filtres-tops {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 18px;
+}
+.chip-filtre {
+  background: var(--carte);
+  color: var(--discret);
+  border: 1px solid rgba(241, 239, 248, 0.1);
+  border-radius: 999px;
+  padding: 7px 13px;
+  min-height: 36px;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+.chip-filtre.actif {
+  background: var(--violet);
+  color: #111116;
+  border-color: var(--violet);
+}
+.chip-separateur {
+  color: var(--discret);
+  font-size: 0.82rem;
+  padding: 0 4px;
+  font-weight: 700;
+}
+
 #message { margin-bottom: 16px; color: var(--discret); min-height: 1.2em; }
 ul.albums {
   list-style: none;
@@ -109,6 +160,33 @@ ul.albums span.meta { display: block; color: var(--discret); font-size: 0.85rem;
   font-weight: 700;
   color: var(--violet);
 }
+
+.liste-tops { display: grid; gap: 12px; }
+.top-carte {
+  background: var(--carte);
+  border: 1px solid rgba(241, 239, 248, 0.08);
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  cursor: pointer;
+  transition: border-color 0.12s ease;
+}
+.top-carte:hover { border-color: rgba(154, 137, 224, 0.55); }
+.top-rang {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--violet);
+  min-width: 34px;
+  text-align: center;
+}
+.top-carte img { width: 58px; height: 58px; border-radius: 10px; object-fit: cover; flex: 0 0 auto; }
+.top-infos { flex: 1; min-width: 0; }
+.top-titre { font-weight: 800; font-size: 1rem; }
+.top-sous { color: var(--discret); font-size: 0.86rem; margin-top: 2px; }
+.top-score { text-align: right; font-weight: 800; font-size: 0.92rem; }
+.top-count { color: var(--discret); font-size: 0.8rem; font-weight: 600; }
 
 .etoiles {
   display: inline-flex;
@@ -196,15 +274,29 @@ dialog::backdrop { background: rgba(10, 10, 16, 0.72); }
         <button type="button" id="btn-ouvrir-auth">Se connecter</button>
       </div>
     </div>
-    <p>Notez les albums sur 5 étoiles, défendez votre avis.</p>
+    <p>Focus hip-hop &amp; sous-genres, ouvert à tous les styles. Notez sur 5 étoiles.</p>
     <form class="recherche" id="recherche">
-      <input id="q" placeholder="Artiste ou album" aria-label="Artiste ou album">
+      <input id="q" placeholder="Artiste ou album (tous styles)" aria-label="Artiste ou album">
       <button type="submit">Chercher</button>
     </form>
   </header>
 
+  <nav class="onglets-tops" aria-label="Sections de la page d'accueil">
+    <button type="button" class="onglet-btn actif" data-onglet="catalogue">Catalogue</button>
+    <button type="button" class="onglet-btn" data-onglet="annee">Tops par année</button>
+    <button type="button" class="onglet-btn" data-onglet="variete">Tops par genre</button>
+  </nav>
+
   <p id="message" role="status"></p>
-  <ul class="albums" id="albums"></ul>
+
+  <section id="vue-catalogue">
+    <ul class="albums" id="albums"></ul>
+  </section>
+
+  <section id="vue-tops" hidden>
+    <div class="filtres-tops" id="filtres-tops"></div>
+    <div class="liste-tops" id="liste-tops"></div>
+  </section>
 
   <h2 class="section-titre">Derniers avis</h2>
   <div class="fil-avis" id="fil-avis">
@@ -274,6 +366,30 @@ dialog::backdrop { background: rgba(10, 10, 16, 0.72); }
         <span class="etoile-label" id="etoile-label">4 / 5</span>
       </div>
     </div>
+    <div>
+      <label for="avis-genre" style="display:block;font-size:0.92rem;color:var(--discret);margin-bottom:6px;">Genre / sous-genre</label>
+      <select id="avis-genre" style="width:100%;">
+        <optgroup label="Hip-hop &amp; sous-genres (principal)">
+          <option value="Rap FR">Rap FR</option>
+          <option value="Boom bap">Boom bap</option>
+          <option value="Trap">Trap</option>
+          <option value="Drill">Drill</option>
+          <option value="Cloud rap">Cloud rap</option>
+          <option value="Conscious / Jazz rap">Conscious / Jazz rap</option>
+          <option value="West Coast / G-Funk">West Coast / G-Funk</option>
+          <option value="Experimental / Alt">Experimental / Alt</option>
+        </optgroup>
+        <optgroup label="Autres styles musicaux">
+          <option value="R&amp;B / Soul">R&amp;B / Soul</option>
+          <option value="Afro / Amapiano">Afro / Amapiano</option>
+          <option value="Électro / House">Électro / House</option>
+          <option value="Rock / Indé">Rock / Indé</option>
+          <option value="Jazz / Funk">Jazz / Funk</option>
+          <option value="Pop">Pop</option>
+          <option value="Autre">Autre</option>
+        </optgroup>
+      </select>
+    </div>
     <textarea id="avis-commentaire" maxlength="500" placeholder="Ton avis en quelques lignes (500 caractères max.)" required></textarea>
     <p class="erreur" id="avis-erreur" role="alert"></p>
     <button type="submit">Publier mon avis</button>
@@ -287,12 +403,39 @@ const SUPABASE_URL = "https://hvcvykzxmdihntkgwzfp.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_4lj2nXPCA0Z_Cs9y-_-orw_m6MzVbWq";
 const SITE_URL = "https://trill-app-six.vercel.app";
 
+const GENRES_HIPHOP = [
+  "Rap FR",
+  "Boom bap",
+  "Trap",
+  "Drill",
+  "Cloud rap",
+  "Conscious / Jazz rap",
+  "West Coast / G-Funk",
+  "Experimental / Alt"
+];
+
+const GENRES_AUTRES = [
+  "R&B / Soul",
+  "Afro / Amapiano",
+  "Électro / House",
+  "Rock / Indé",
+  "Jazz / Funk",
+  "Pop",
+  "Autre"
+];
+
+const TOUS_GENRES = [...GENRES_HIPHOP, ...GENRES_AUTRES];
+
 const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 const liste = document.getElementById("albums");
 const message = document.getElementById("message");
 const compteZone = document.getElementById("compte-zone");
 const filAvis = document.getElementById("fil-avis");
+const vueCatalogue = document.getElementById("vue-catalogue");
+const vueTops = document.getElementById("vue-tops");
+const filtresTops = document.getElementById("filtres-tops");
+const listeTops = document.getElementById("liste-tops");
 
 const modalAuth = document.getElementById("modal-auth");
 const formAuth = document.getElementById("form-auth");
@@ -311,6 +454,7 @@ const handleErreur = document.getElementById("handle-erreur");
 
 const modalAvis = document.getElementById("modal-avis");
 const formAvis = document.getElementById("form-avis");
+const avisGenre = document.getElementById("avis-genre");
 const avisCommentaire = document.getElementById("avis-commentaire");
 const avisErreur = document.getElementById("avis-erreur");
 const etoileBtns = [...document.querySelectorAll(".etoile-btn")];
@@ -324,6 +468,10 @@ let noteChoisie = 4;
 let noteApercu = 0;
 let statsNotes = {};
 let albumsAffiches = [];
+let tousLesAvis = [];
+let ongletActif = "catalogue";
+let filtreAnnee = "toutes";
+let filtreGenre = "hiphop";
 
 function creer(balise, texte) {
   const el = document.createElement(balise);
@@ -469,6 +617,7 @@ function ouvrirModalAvis(album) {
   noteChoisie = 4;
   noteApercu = 0;
   majPickerEtoiles();
+  avisGenre.value = TOUS_GENRES.includes(album.genre) ? album.genre : "Rap FR";
   avisCommentaire.value = "";
   modalAvis.showModal();
 }
@@ -513,21 +662,191 @@ function rendreAlbums() {
   }));
 }
 
+function extraireAnnee(albumKey, avisItem) {
+  const matchCatalogue = albumsAffiches.find((a) => cleAlbum(a) === albumKey);
+  if (matchCatalogue?.year) return String(matchCatalogue.year);
+  if (avisItem?.album_year) return String(avisItem.album_year);
+  return "";
+}
+
+function construireClassement(mode) {
+  const groupes = {};
+  for (const item of tousLesAvis) {
+    const year = extraireAnnee(item.album_key, item);
+    const genre = item.genre || "Rap FR";
+
+    if (mode === "annee" && filtreAnnee !== "toutes" && year !== filtreAnnee) continue;
+    if (mode === "variete") {
+      if (filtreGenre === "hiphop" && !GENRES_HIPHOP.includes(genre)) continue;
+      if (filtreGenre !== "tous" && filtreGenre !== "hiphop" && genre !== filtreGenre) continue;
+    }
+
+    if (!groupes[item.album_key]) {
+      groupes[item.album_key] = {
+        key: item.album_key,
+        title: item.album_title,
+        artist: item.album_artist,
+        cover: item.album_cover || "",
+        year,
+        genre,
+        sum: 0,
+        count: 0
+      };
+    }
+    groupes[item.album_key].sum += Number(item.note);
+    groupes[item.album_key].count += 1;
+  }
+
+  return Object.values(groupes)
+    .map((g) => ({ ...g, moyenne: g.sum / g.count }))
+    .sort((a, b) => (b.moyenne - a.moyenne) || (b.count - a.count));
+}
+
+function ajouterChip(label, valeur, actif, onClick) {
+  const btn = creer("button", label);
+  btn.type = "button";
+  btn.className = "chip-filtre" + (actif ? " actif" : "");
+  btn.addEventListener("click", () => onClick(valeur));
+  filtresTops.append(btn);
+}
+
+function rendreTops() {
+  if (ongletActif === "catalogue") {
+    vueCatalogue.hidden = false;
+    vueTops.hidden = true;
+    return;
+  }
+
+  vueCatalogue.hidden = true;
+  vueTops.hidden = false;
+  filtresTops.replaceChildren();
+
+  if (ongletActif === "annee") {
+    const annees = [...new Set(
+      tousLesAvis
+        .map((a) => extraireAnnee(a.album_key, a))
+        .filter(Boolean)
+    )].sort((a, b) => Number(b) - Number(a));
+
+    ajouterChip("Toutes les années", "toutes", filtreAnnee === "toutes", (v) => {
+      filtreAnnee = v;
+      rendreTops();
+    });
+    annees.forEach((opt) => {
+      ajouterChip(opt, opt, filtreAnnee === opt, (v) => {
+        filtreAnnee = v;
+        rendreTops();
+      });
+    });
+  } else {
+    ajouterChip("Hip-hop (principal)", "hiphop", filtreGenre === "hiphop", (v) => {
+      filtreGenre = v;
+      rendreTops();
+    });
+    ajouterChip("Tous les styles", "tous", filtreGenre === "tous", (v) => {
+      filtreGenre = v;
+      rendreTops();
+    });
+    GENRES_HIPHOP.forEach((opt) => {
+      ajouterChip(opt, opt, filtreGenre === opt, (v) => {
+        filtreGenre = v;
+        rendreTops();
+      });
+    });
+    const sep = creer("span", "Autres styles :");
+    sep.className = "chip-separateur";
+    filtresTops.append(sep);
+    GENRES_AUTRES.forEach((opt) => {
+      ajouterChip(opt, opt, filtreGenre === opt, (v) => {
+        filtreGenre = v;
+        rendreTops();
+      });
+    });
+  }
+
+  const classement = construireClassement(ongletActif);
+  if (!classement.length) {
+    const p = creer("p", "Pas encore d'albums notés dans cette catégorie. Clique sur un album pour voter.");
+    p.style.color = "var(--discret)";
+    listeTops.replaceChildren(p);
+    return;
+  }
+
+  listeTops.replaceChildren(...classement.map((item, idx) => {
+    const carte = creer("article");
+    carte.className = "top-carte";
+
+    const rang = creer("div", "#" + (idx + 1));
+    rang.className = "top-rang";
+
+    const infos = creer("div");
+    infos.className = "top-infos";
+    const titre = creer("div", item.title);
+    titre.className = "top-titre";
+    const details = [item.artist, item.year, item.genre].filter(Boolean).join(" · ");
+    const sous = creer("div", details);
+    sous.className = "top-sous";
+    infos.append(titre, sous);
+
+    const score = creer("div");
+    score.className = "top-score";
+    const etoiles = creer("div", rendreEtoilesTexte(item.moyenne));
+    etoiles.className = "etoiles";
+    const count = creer("div", item.moyenne.toFixed(1).replace(".", ",") + "/5 · " + item.count + " avis");
+    count.className = "top-count";
+    score.append(etoiles, count);
+
+    if (item.cover) {
+      const img = creer("img");
+      img.src = item.cover;
+      img.alt = "Pochette de " + item.title;
+      carte.append(rang, img, infos, score);
+    } else {
+      carte.append(rang, infos, score);
+    }
+
+    carte.addEventListener("click", () => {
+      const catalogueMatch = albumsAffiches.find((a) => cleAlbum(a) === item.key);
+      ouvrirModalAvis(catalogueMatch || {
+        title: item.title,
+        artist: item.artist,
+        year: item.year,
+        cover: item.cover,
+        genre: item.genre,
+        link: item.key.startsWith("http") ? item.key : "#"
+      });
+    });
+
+    return carte;
+  }));
+}
+
+document.querySelectorAll(".onglet-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    ongletActif = btn.dataset.onglet;
+    document.querySelectorAll(".onglet-btn").forEach((b) => {
+      b.classList.toggle("actif", b === btn);
+    });
+    rendreTops();
+  });
+});
+
 async function chargerAvis() {
   const { data: avis, error } = await supabase
     .from("avis")
-    .select("id, user_id, album_key, album_title, album_artist, album_cover, note, commentaire, created_at")
+    .select("id, user_id, album_key, album_title, album_artist, album_cover, note, commentaire, genre, created_at")
     .order("created_at", { ascending: false })
-    .limit(40);
+    .limit(100);
 
   if (error) {
     filAvis.replaceChildren(creer("p", "Impossible de charger les avis."));
     return;
   }
 
+  tousLesAvis = avis || [];
   statsNotes = {};
   const cumul = {};
-  for (const item of (avis || [])) {
+  for (const item of tousLesAvis) {
     if (!cumul[item.album_key]) cumul[item.album_key] = { sum: 0, count: 0 };
     cumul[item.album_key].sum += Number(item.note);
     cumul[item.album_key].count += 1;
@@ -536,15 +855,16 @@ async function chargerAvis() {
     statsNotes[k] = { moyenne: v.sum / v.count, count: v.count };
   }
   if (albumsAffiches.length) rendreAlbums();
+  rendreTops();
 
-  if (!avis || !avis.length) {
+  if (!tousLesAvis.length) {
     const p = creer("p", "Aucun avis pour l'instant. Clique sur un album pour poster le premier.");
     p.style.color = "var(--discret)";
     filAvis.replaceChildren(p);
     return;
   }
 
-  const userIds = [...new Set(avis.map((a) => a.user_id))];
+  const userIds = [...new Set(tousLesAvis.map((a) => a.user_id))];
   const { data: profils } = await supabase
     .from("profils")
     .select("id, handle")
@@ -555,7 +875,7 @@ async function chargerAvis() {
     mapHandles[p.id] = p.handle;
   }
 
-  filAvis.replaceChildren(...avis.map((a) => {
+  filAvis.replaceChildren(...tousLesAvis.slice(0, 40).map((a) => {
     const card = creer("article");
     card.className = "avis-carte";
 
@@ -575,7 +895,7 @@ async function chargerAvis() {
     const gauche = creer("div");
     const h = creer("span", mapHandles[a.user_id] ? "@" + mapHandles[a.user_id] : "@membre");
     h.className = "avis-handle";
-    const alb = creer("span", " · " + a.album_title + " (" + a.album_artist + ")");
+    const alb = creer("span", " · " + a.album_title + " (" + a.album_artist + ")" + (a.genre ? " · " + a.genre : ""));
     alb.className = "avis-album";
     gauche.append(h, alb);
 
@@ -694,6 +1014,7 @@ formAvis.addEventListener("submit", async (e) => {
   if (!utilisateurActuel || !albumSelectionne) return;
 
   const note = Number(noteChoisie);
+  const genre = avisGenre.value;
   const commentaire = avisCommentaire.value.trim();
   if (!commentaire) {
     avisErreur.textContent = "Écris au moins quelques mots pour ton avis.";
@@ -710,6 +1031,7 @@ formAvis.addEventListener("submit", async (e) => {
         album_artist: albumSelectionne.artist,
         album_cover: albumSelectionne.cover || null,
         note,
+        genre,
         commentaire
       },
       { onConflict: "user_id,album_key" }
@@ -731,6 +1053,7 @@ async function charger(q = "") {
     if (!res.ok) throw new Error();
     albumsAffiches = await res.json();
     rendreAlbums();
+    rendreTops();
     message.textContent = albumsAffiches.length ? "" : "Aucun album trouvé. Essayez un autre artiste.";
   } catch {
     message.textContent = "Impossible de charger les albums. Réessayez dans une minute.";
