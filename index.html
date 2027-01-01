@@ -5,62 +5,378 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Trill : les albums de hip-hop notés et débattus</title>
 <style>
-@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap");
 
 :root {
-  --fond-haut: #2a2a33;
-  --fond-bas: #18181e;
-  --marine: #1f2a52;
-  --violet: #8577c9;
-  --texte: #eeecf4;
-  --discret: #aaa7b8;
+  --fond: #111116;
+  --haut: #202038;
+  --carte: #1C1C24;
+  --violet: #9A89E0;
+  --texte: #F1EFF8;
+  --discret: #9D9AAB;
   color-scheme: dark;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body {
   min-height: 100vh;
-  background: linear-gradient(var(--fond-haut), var(--fond-bas)) fixed;
+  background: linear-gradient(180deg, var(--haut) 0%, var(--fond) 420px) var(--fond) fixed;
   color: var(--texte);
-  font-family: "Bricolage Grotesque", system-ui, sans-serif;
+  font-family: "Manrope", system-ui, sans-serif;
 }
 main { max-width: 1000px; margin: auto; padding: 24px 16px; }
-header { background: var(--marine); border-radius: 14px; padding: 28px 20px; margin-bottom: 28px; }
-h1 { font-size: 4rem; font-weight: 800; line-height: 1; }
-header p { margin: 6px 0 20px; }
-form { display: flex; gap: 8px; max-width: 460px; }
-input, button { font: inherit; border-radius: 8px; border: 0; padding: 10px 14px; }
-input { flex: 1; min-width: 0; background: var(--fond-bas); color: var(--texte); }
-button { background: var(--violet); color: #14121f; font-weight: 600; cursor: pointer; }
-ul { list-style: none; display: grid; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+header {
+  background: var(--carte);
+  border: 1px solid rgba(241, 239, 248, 0.08);
+  border-radius: 16px;
+  padding: 24px 20px;
+  margin-bottom: 28px;
+}
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+h1 { font-size: clamp(2.2rem, 6vw, 3.6rem); font-weight: 800; line-height: 1; }
+.compte-zone { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.badge-handle {
+  background: rgba(154, 137, 224, 0.16);
+  border: 1px solid rgba(154, 137, 224, 0.45);
+  color: var(--texte);
+  padding: 8px 12px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+header p { margin: 8px 0 20px; color: var(--discret); }
+form.recherche { display: flex; gap: 8px; max-width: 480px; }
+input, button {
+  font: inherit;
+  border-radius: 10px;
+  border: 0;
+  padding: 11px 14px;
+  min-height: 44px;
+}
+input {
+  flex: 1;
+  min-width: 0;
+  background: var(--fond);
+  color: var(--texte);
+  border: 1px solid rgba(241, 239, 248, 0.12);
+}
+button {
+  background: var(--violet);
+  color: #111116;
+  font-weight: 700;
+  cursor: pointer;
+}
+button.secondaire {
+  background: transparent;
+  color: var(--texte);
+  border: 1px solid rgba(241, 239, 248, 0.22);
+  font-weight: 600;
+}
+#message { margin-bottom: 16px; color: var(--discret); min-height: 1.2em; }
+ul.albums {
+  list-style: none;
+  display: grid;
+  gap: 20px;
+  grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+}
+ul.albums li {
+  background: var(--carte);
+  border-radius: 14px;
+  padding: 10px;
+  border: 1px solid rgba(241, 239, 248, 0.06);
+}
 a { color: inherit; text-decoration: none; display: block; }
-img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 6px; margin-bottom: 8px; }
+img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; margin-bottom: 8px; }
 strong, a span { display: block; }
-a span { color: var(--discret); font-size: .9rem; }
+a span { color: var(--discret); font-size: 0.9rem; margin-top: 2px; }
 :focus-visible { outline: 3px solid var(--violet); outline-offset: 2px; }
+
+dialog {
+  margin: auto;
+  width: min(440px, calc(100vw - 24px));
+  background: var(--carte);
+  color: var(--texte);
+  border: 1px solid rgba(241, 239, 248, 0.14);
+  border-radius: 16px;
+  padding: 22px;
+}
+dialog::backdrop { background: rgba(10, 10, 16, 0.72); }
+.modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.modal-form { display: grid; gap: 12px; }
+.tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+.tabs button { flex: 1; }
+.check { display: flex; align-items: flex-start; gap: 10px; font-size: 0.92rem; color: var(--discret); cursor: pointer; }
+.check input { width: 20px; height: 20px; min-height: 20px; flex: 0 0 auto; margin-top: 2px; }
+.erreur { color: #ff8c9a; font-size: 0.9rem; min-height: 1.2em; }
+.info { color: #b8f2c8; font-size: 0.9rem; min-height: 1.2em; }
 </style>
 </head>
 <body>
 <main>
   <header>
-    <h1>Trill</h1>
+    <div class="topbar">
+      <h1>Trill</h1>
+      <div class="compte-zone" id="compte-zone">
+        <button type="button" id="btn-ouvrir-auth">Se connecter</button>
+      </div>
+    </div>
     <p>Notez les albums, défendez votre avis.</p>
-    <form id="recherche">
+    <form class="recherche" id="recherche">
       <input id="q" placeholder="Artiste ou album" aria-label="Artiste ou album">
-      <button>Chercher</button>
+      <button type="submit">Chercher</button>
     </form>
   </header>
   <p id="message" role="status"></p>
-  <ul id="albums"></ul>
+  <ul class="albums" id="albums"></ul>
 </main>
-<script>
+
+<dialog id="modal-auth">
+  <div class="modal-head">
+    <h2 id="titre-auth">Connexion</h2>
+    <button type="button" class="secondaire" id="fermer-auth" aria-label="Fermer">✕</button>
+  </div>
+  <div class="tabs">
+    <button type="button" id="tab-login">Se connecter</button>
+    <button type="button" class="secondaire" id="tab-signup">Créer un compte</button>
+  </div>
+  <form class="modal-form" id="form-auth">
+    <input id="auth-email" type="email" autocomplete="email" placeholder="Adresse e-mail" required>
+    <input id="auth-password" type="password" minlength="8" autocomplete="current-password" placeholder="Mot de passe (8 caractères min.)" required>
+    <label class="check" id="zone-age" hidden>
+      <input type="checkbox" id="auth-age">
+      <span>Je confirme avoir au moins 15 ans.</span>
+    </label>
+    <p class="erreur" id="auth-erreur" role="alert"></p>
+    <p class="info" id="auth-info" role="status"></p>
+    <button type="submit" id="auth-submit">Se connecter</button>
+  </form>
+</dialog>
+
+<dialog id="modal-handle">
+  <div class="modal-head">
+    <h2>Choisir votre @</h2>
+    <button type="button" class="secondaire" id="fermer-handle" aria-label="Fermer">✕</button>
+  </div>
+  <form class="modal-form" id="form-handle">
+    <p style="color:var(--discret);font-size:0.92rem;">
+      3 à 20 caractères : lettres minuscules, chiffres et tiret bas (_).
+    </p>
+    <input id="handle-input" placeholder="ex. trill_fan" maxlength="20" required>
+    <p class="erreur" id="handle-erreur" role="alert"></p>
+    <button type="submit">Enregistrer mon @</button>
+  </form>
+</dialog>
+
+<script type="module">
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const SUPABASE_URL = "https://hvcvykzxmdihntkgwzfp.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_4lj2nXPCA0Z_Cs9y-_-orw_m6MzVbWq";
+const SITE_URL = "https://trill-app-six.vercel.app";
+
+const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
 const liste = document.getElementById("albums");
 const message = document.getElementById("message");
+const compteZone = document.getElementById("compte-zone");
+
+const modalAuth = document.getElementById("modal-auth");
+const formAuth = document.getElementById("form-auth");
+const tabLogin = document.getElementById("tab-login");
+const tabSignup = document.getElementById("tab-signup");
+const zoneAge = document.getElementById("zone-age");
+const authAge = document.getElementById("auth-age");
+const authSubmit = document.getElementById("auth-submit");
+const authErreur = document.getElementById("auth-erreur");
+const authInfo = document.getElementById("auth-info");
+
+const modalHandle = document.getElementById("modal-handle");
+const formHandle = document.getElementById("form-handle");
+const handleInput = document.getElementById("handle-input");
+const handleErreur = document.getElementById("handle-erreur");
+
+let modeInscription = false;
+let utilisateurActuel = null;
+let profilActuel = null;
 
 function creer(balise, texte) {
   const el = document.createElement(balise);
   if (texte) el.textContent = texte;
   return el;
 }
+
+function nettoyerHandle(val) {
+  return val.trim().toLowerCase().replace(/^@+/, "");
+}
+
+function setModeAuth(inscription) {
+  modeInscription = inscription;
+  authErreur.textContent = "";
+  authInfo.textContent = "";
+  document.getElementById("titre-auth").textContent = inscription ? "Créer un compte" : "Connexion";
+  authSubmit.textContent = inscription ? "Créer un compte" : "Se connecter";
+  document.getElementById("auth-password").autocomplete = inscription ? "new-password" : "current-password";
+  zoneAge.hidden = !inscription;
+  authAge.required = inscription;
+  tabLogin.className = inscription ? "secondaire" : "";
+  tabSignup.className = inscription ? "" : "secondaire";
+}
+
+function rendreCompte() {
+  compteZone.replaceChildren();
+  if (!utilisateurActuel) {
+    const btn = creer("button", "Se connecter");
+    btn.type = "button";
+    btn.addEventListener("click", () => {
+      setModeAuth(false);
+      modalAuth.showModal();
+    });
+    compteZone.append(btn);
+    return;
+  }
+
+  const handleTexte = profilActuel?.handle ? "@" + profilActuel.handle : "@ à choisir";
+  const badge = creer("span", handleTexte);
+  badge.className = "badge-handle";
+
+  const btnHandle = creer("button", profilActuel?.handle ? "Modifier @" : "Choisir @");
+  btnHandle.type = "button";
+  btnHandle.className = "secondaire";
+  btnHandle.addEventListener("click", () => {
+    handleErreur.textContent = "";
+    handleInput.value = profilActuel?.handle || "";
+    modalHandle.showModal();
+  });
+
+  const btnOut = creer("button", "Déconnexion");
+  btnOut.type = "button";
+  btnOut.className = "secondaire";
+  btnOut.addEventListener("click", async () => {
+    await supabase.auth.signOut();
+  });
+
+  compteZone.append(badge, btnHandle, btnOut);
+}
+
+async function chargerProfil(user) {
+  utilisateurActuel = user;
+  profilActuel = null;
+  if (!user) {
+    rendreCompte();
+    return;
+  }
+  const { data, error } = await supabase
+    .from("profils")
+    .select("id, handle")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  if (!error && data) {
+    profilActuel = data;
+  }
+  rendreCompte();
+
+  if (!profilActuel?.handle && !modalHandle.open) {
+    handleErreur.textContent = "";
+    handleInput.value = "";
+    modalHandle.showModal();
+  }
+}
+
+document.getElementById("fermer-auth").addEventListener("click", () => modalAuth.close());
+document.getElementById("fermer-handle").addEventListener("click", () => modalHandle.close());
+tabLogin.addEventListener("click", () => setModeAuth(false));
+tabSignup.addEventListener("click", () => setModeAuth(true));
+
+formAuth.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  authErreur.textContent = "";
+  authInfo.textContent = "";
+
+  const email = document.getElementById("auth-email").value.trim();
+  const password = document.getElementById("auth-password").value;
+
+  if (password.length < 8) {
+    authErreur.textContent = "Le mot de passe doit contenir au moins 8 caractères.";
+    return;
+  }
+
+  if (modeInscription) {
+    if (!authAge.checked) {
+      authErreur.textContent = "Cochez la case des 15 ans pour créer un compte.";
+      return;
+    }
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: { emailRedirectTo: SITE_URL }
+    });
+    if (error) {
+      authErreur.textContent = error.message;
+      return;
+    }
+    if (data.session) {
+      modalAuth.close();
+      await chargerProfil(data.session.user);
+    } else {
+      authInfo.textContent = "Compte créé : ouvrez l'e-mail de Supabase (pensez aux indésirables) et cliquez sur le lien.";
+    }
+  } else {
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) {
+      authErreur.textContent = error.message;
+      return;
+    }
+    modalAuth.close();
+    await chargerProfil(data.user);
+  }
+});
+
+formHandle.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  handleErreur.textContent = "";
+  if (!utilisateurActuel) return;
+
+  const handle = nettoyerHandle(handleInput.value);
+  if (!/^[a-z0-9_]{3,20}$/.test(handle)) {
+    handleErreur.textContent = "Utilisez 3 à 20 caractères : minuscules, chiffres ou _.";
+    return;
+  }
+
+  const { data: existant, error: errCheck } = await supabase
+    .from("profils")
+    .select("id")
+    .eq("handle", handle)
+    .neq("id", utilisateurActuel.id)
+    .maybeSingle();
+
+  if (errCheck) {
+    handleErreur.textContent = "Vérification impossible : " + errCheck.message;
+    return;
+  }
+  if (existant) {
+    handleErreur.textContent = "Ce @ est déjà pris.";
+    return;
+  }
+
+  const { error } = await supabase
+    .from("profils")
+    .upsert({ id: utilisateurActuel.id, handle }, { onConflict: "id" });
+
+  if (error) {
+    handleErreur.textContent = "Enregistrement impossible : " + error.message;
+    return;
+  }
+
+  profilActuel = { id: utilisateurActuel.id, handle };
+  rendreCompte();
+  modalHandle.close();
+});
 
 async function charger(q = "") {
   message.textContent = "Chargement des albums…";
@@ -73,6 +389,7 @@ async function charger(q = "") {
       const lien = creer("a");
       lien.href = a.link;
       lien.target = "_blank";
+      lien.rel = "noopener noreferrer";
       const img = creer("img");
       img.src = a.cover;
       img.alt = "Pochette de " + a.title;
@@ -91,6 +408,14 @@ document.getElementById("recherche").addEventListener("submit", (e) => {
   e.preventDefault();
   charger(document.getElementById("q").value);
 });
+
+const { data: { session } } = await supabase.auth.getSession();
+await chargerProfil(session?.user ?? null);
+
+supabase.auth.onAuthStateChange((_event, newSession) => {
+  chargerProfil(newSession?.user ?? null);
+});
+
 charger();
 </script>
 </body>
