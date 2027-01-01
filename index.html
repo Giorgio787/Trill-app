@@ -40,6 +40,7 @@ header {
 }
 h1 { font-size: clamp(2.2rem, 6vw, 3.6rem); font-weight: 800; line-height: 1; }
 h2.section-titre { font-size: 1.25rem; font-weight: 800; margin: 32px 0 14px; }
+h3.sous-titre { font-size: 1.02rem; font-weight: 800; margin-bottom: 10px; }
 .compte-zone { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .badge-handle {
   background: rgba(154, 137, 224, 0.16);
@@ -49,6 +50,16 @@ h2.section-titre { font-size: 1.25rem; font-weight: 800; margin: 32px 0 14px; }
   border-radius: 999px;
   font-weight: 600;
   font-size: 0.92rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.mini-avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: rgba(154, 137, 224, 0.25);
 }
 header p { margin: 8px 0 20px; color: var(--discret); }
 form.recherche { display: flex; gap: 8px; max-width: 480px; }
@@ -77,6 +88,17 @@ button.secondaire {
   color: var(--texte);
   border: 1px solid rgba(241, 239, 248, 0.22);
   font-weight: 600;
+}
+button.petit {
+  min-height: 34px;
+  padding: 6px 11px;
+  font-size: 0.82rem;
+  border-radius: 999px;
+}
+button.like-btn.actif {
+  background: rgba(255, 110, 145, 0.2);
+  color: #ff8ca8;
+  border-color: rgba(255, 110, 145, 0.55);
 }
 
 .onglets-tops {
@@ -188,6 +210,89 @@ ul.albums span.meta { display: block; color: var(--discret); font-size: 0.85rem;
 .top-score { text-align: right; font-weight: 800; font-size: 0.92rem; }
 .top-count { color: var(--discret); font-size: 0.8rem; font-weight: 600; }
 
+.profil-carte {
+  background: var(--carte);
+  border: 1px solid rgba(241, 239, 248, 0.08);
+  border-radius: 16px;
+  padding: 20px;
+  display: grid;
+  gap: 18px;
+}
+.profil-entete {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.profil-avatar {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid rgba(154, 137, 224, 0.6);
+  background: var(--fond);
+  flex: 0 0 auto;
+}
+.profil-stats-cases {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+.case-stat {
+  background: var(--fond);
+  border: 1px solid rgba(241, 239, 248, 0.12);
+  border-radius: 12px;
+  padding: 12px 14px;
+  text-align: left;
+  color: var(--texte);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.case-stat.actif {
+  border-color: var(--violet);
+  background: rgba(154, 137, 224, 0.16);
+}
+.case-stat strong { font-size: 1.3rem; font-weight: 800; color: var(--violet); }
+.case-stat span { font-size: 0.86rem; color: var(--discret); }
+.avatar-form {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.liste-suivis {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px;
+}
+.suivi-carte {
+  background: var(--fond);
+  border: 1px solid rgba(241, 239, 248, 0.1);
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.suivi-identite { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.suivi-identite img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
+.profil-grid-avis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
+}
+.profil-colonne {
+  background: var(--carte);
+  border: 1px solid rgba(241, 239, 248, 0.08);
+  border-radius: 16px;
+  padding: 16px;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
 .etoiles {
   display: inline-flex;
   gap: 2px;
@@ -239,6 +344,7 @@ ul.albums span.meta { display: block; color: var(--discret); font-size: 0.85rem;
 .avis-album { color: var(--discret); font-size: 0.85rem; }
 .avis-note { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; font-size: 0.9rem; }
 .avis-texte { margin-top: 6px; font-size: 0.95rem; line-height: 1.45; white-space: pre-wrap; word-break: break-word; }
+.avis-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
 
 :focus-visible { outline: 3px solid var(--violet); outline-offset: 2px; }
 
@@ -285,6 +391,7 @@ dialog::backdrop { background: rgba(10, 10, 16, 0.72); }
     <button type="button" class="onglet-btn actif" data-onglet="catalogue">Catalogue</button>
     <button type="button" class="onglet-btn" data-onglet="annee">Tops par année</button>
     <button type="button" class="onglet-btn" data-onglet="variete">Tops par genre</button>
+    <button type="button" class="onglet-btn" data-onglet="profil">Mon profil</button>
   </nav>
 
   <p id="message" role="status"></p>
@@ -296,6 +403,10 @@ dialog::backdrop { background: rgba(10, 10, 16, 0.72); }
   <section id="vue-tops" hidden>
     <div class="filtres-tops" id="filtres-tops"></div>
     <div class="liste-tops" id="liste-tops"></div>
+  </section>
+
+  <section id="vue-profil" hidden>
+    <div class="profil-carte" id="profil-carte"></div>
   </section>
 
   <h2 class="section-titre">Derniers avis</h2>
@@ -402,28 +513,16 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 const SUPABASE_URL = "https://hvcvykzxmdihntkgwzfp.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_4lj2nXPCA0Z_Cs9y-_-orw_m6MzVbWq";
 const SITE_URL = "https://trill-app-six.vercel.app";
+const AVATAR_DEFAUT = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Crect width='96' height='96' rx='48' fill='%23202038'/%3E%3Ccircle cx='48' cy='38' r='16' fill='%239A89E0'/%3E%3Cpath d='M20 82c4-16 17-24 28-24s24 8 28 24' fill='%239A89E0'/%3E%3C/svg%3E";
 
 const GENRES_HIPHOP = [
-  "Rap FR",
-  "Boom bap",
-  "Trap",
-  "Drill",
-  "Cloud rap",
-  "Conscious / Jazz rap",
-  "West Coast / G-Funk",
-  "Experimental / Alt"
+  "Rap FR", "Boom bap", "Trap", "Drill", "Cloud rap",
+  "Conscious / Jazz rap", "West Coast / G-Funk", "Experimental / Alt"
 ];
-
 const GENRES_AUTRES = [
-  "R&B / Soul",
-  "Afro / Amapiano",
-  "Électro / House",
-  "Rock / Indé",
-  "Jazz / Funk",
-  "Pop",
-  "Autre"
+  "R&B / Soul", "Afro / Amapiano", "Électro / House",
+  "Rock / Indé", "Jazz / Funk", "Pop", "Autre"
 ];
-
 const TOUS_GENRES = [...GENRES_HIPHOP, ...GENRES_AUTRES];
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -434,6 +533,8 @@ const compteZone = document.getElementById("compte-zone");
 const filAvis = document.getElementById("fil-avis");
 const vueCatalogue = document.getElementById("vue-catalogue");
 const vueTops = document.getElementById("vue-tops");
+const vueProfil = document.getElementById("vue-profil");
+const profilCarte = document.getElementById("profil-carte");
 const filtresTops = document.getElementById("filtres-tops");
 const listeTops = document.getElementById("liste-tops");
 
@@ -470,9 +571,15 @@ let statsNotes = {};
 let albumsAffiches = [];
 let tousLesAvis = [];
 let albumsTopsSpotify = [];
+let profilsMap = {};
+let abonnementsIds = new Set();
+let abonnesIds = new Set();
+let likesParAvis = {};
+let likesUtilisateur = new Set();
 let ongletActif = "catalogue";
 let filtreAnnee = "2026";
 let filtreGenre = "hiphop";
+let sousVueProfil = "abonnements";
 
 function creer(balise, texte) {
   const el = document.createElement(balise);
@@ -547,18 +654,18 @@ function rendreCompte() {
     return;
   }
 
-  const handleTexte = profilActuel?.handle ? "@" + profilActuel.handle : "@ à choisir";
-  const badge = creer("span", handleTexte);
+  const badge = creer("span");
   badge.className = "badge-handle";
+  const mini = creer("img");
+  mini.className = "mini-avatar";
+  mini.src = profilActuel?.avatar_url || AVATAR_DEFAUT;
+  mini.alt = "Photo de profil";
+  badge.append(mini, creer("span", profilActuel?.handle ? "@" + profilActuel.handle : "@ à choisir"));
 
-  const btnHandle = creer("button", profilActuel?.handle ? "Modifier @" : "Choisir @");
-  btnHandle.type = "button";
-  btnHandle.className = "secondaire";
-  btnHandle.addEventListener("click", () => {
-    handleErreur.textContent = "";
-    handleInput.value = profilActuel?.handle || "";
-    modalHandle.showModal();
-  });
+  const btnProfil = creer("button", "Mon profil");
+  btnProfil.type = "button";
+  btnProfil.className = "secondaire";
+  btnProfil.addEventListener("click", () => changerOnglet("profil"));
 
   const btnOut = creer("button", "Déconnexion");
   btnOut.type = "button";
@@ -567,32 +674,129 @@ function rendreCompte() {
     await supabase.auth.signOut();
   });
 
-  compteZone.append(badge, btnHandle, btnOut);
+  compteZone.append(badge, btnProfil, btnOut);
+}
+
+async function chargerSocial() {
+  abonnementsIds = new Set();
+  abonnesIds = new Set();
+  likesParAvis = {};
+  likesUtilisateur = new Set();
+
+  const { data: likes } = await supabase
+    .from("avis_likes")
+    .select("avis_id, user_id")
+    .limit(500);
+
+  if (Array.isArray(likes)) {
+    for (const row of likes) {
+      likesParAvis[row.avis_id] = (likesParAvis[row.avis_id] || 0) + 1;
+      if (utilisateurActuel && row.user_id === utilisateurActuel.id) {
+        likesUtilisateur.add(row.avis_id);
+      }
+    }
+  }
+
+  if (utilisateurActuel) {
+    const { data: suivis } = await supabase
+      .from("abonnements")
+      .select("follower_id, following_id")
+      .or(`follower_id.eq.${utilisateurActuel.id},following_id.eq.${utilisateurActuel.id}`);
+
+    if (Array.isArray(suivis)) {
+      for (const s of suivis) {
+        if (s.follower_id === utilisateurActuel.id) abonnementsIds.add(s.following_id);
+        if (s.following_id === utilisateurActuel.id) abonnesIds.add(s.follower_id);
+      }
+    }
+  }
 }
 
 async function chargerProfil(user) {
   utilisateurActuel = user;
   profilActuel = null;
   if (!user) {
+    await chargerSocial();
     rendreCompte();
+    rendreProfil();
     return;
   }
+
   const { data, error } = await supabase
     .from("profils")
-    .select("id, handle")
+    .select("id, handle, avatar_url")
     .eq("id", user.id)
     .maybeSingle();
 
   if (!error && data) {
     profilActuel = data;
+    profilsMap[data.id] = data;
   }
+
+  await chargerSocial();
   rendreCompte();
+  rendreProfil();
+  rendreFilAvis();
 
   if (!profilActuel?.handle && !modalHandle.open) {
     handleErreur.textContent = "";
     handleInput.value = "";
     modalHandle.showModal();
   }
+}
+
+async function basculerSuivi(targetUserId) {
+  if (!utilisateurActuel) {
+    setModeAuth(false);
+    modalAuth.showModal();
+    return;
+  }
+  if (!targetUserId || targetUserId === utilisateurActuel.id) return;
+
+  if (abonnementsIds.has(targetUserId)) {
+    await supabase
+      .from("abonnements")
+      .delete()
+      .eq("follower_id", utilisateurActuel.id)
+      .eq("following_id", targetUserId);
+    abonnementsIds.delete(targetUserId);
+  } else {
+    await supabase
+      .from("abonnements")
+      .upsert({ follower_id: utilisateurActuel.id, following_id: targetUserId }, { onConflict: "follower_id,following_id" });
+    abonnementsIds.add(targetUserId);
+  }
+
+  rendreFilAvis();
+  rendreProfil();
+}
+
+async function basculerLike(avisId) {
+  if (!utilisateurActuel) {
+    setModeAuth(false);
+    modalAuth.showModal();
+    return;
+  }
+  if (!avisId) return;
+
+  if (likesUtilisateur.has(avisId)) {
+    await supabase
+      .from("avis_likes")
+      .delete()
+      .eq("user_id", utilisateurActuel.id)
+      .eq("avis_id", avisId);
+    likesUtilisateur.delete(avisId);
+    likesParAvis[avisId] = Math.max(0, (likesParAvis[avisId] || 1) - 1);
+  } else {
+    await supabase
+      .from("avis_likes")
+      .upsert({ user_id: utilisateurActuel.id, avis_id: avisId }, { onConflict: "user_id,avis_id" });
+    likesUtilisateur.add(avisId);
+    likesParAvis[avisId] = (likesParAvis[avisId] || 0) + 1;
+  }
+
+  rendreFilAvis();
+  rendreProfil();
 }
 
 function ouvrirModalAvis(album) {
@@ -715,11 +919,8 @@ async function chargerTopsSpotify() {
   listeTops.replaceChildren(creer("p", "Chargement du top…"));
   try {
     const params = new URLSearchParams();
-    if (ongletActif === "annee") {
-      params.set("year", filtreAnnee);
-    } else if (ongletActif === "variete") {
-      params.set("genre", filtreGenre);
-    }
+    if (ongletActif === "annee") params.set("year", filtreAnnee);
+    else if (ongletActif === "variete") params.set("genre", filtreGenre);
     const res = await fetch("/api/albums?" + params.toString());
     if (!res.ok) throw new Error();
     const data = await res.json();
@@ -814,14 +1015,7 @@ function afficherListeTops() {
 }
 
 function rendreTops() {
-  if (ongletActif === "catalogue") {
-    vueCatalogue.hidden = false;
-    vueTops.hidden = true;
-    return;
-  }
-
-  vueCatalogue.hidden = true;
-  vueTops.hidden = false;
+  if (ongletActif !== "annee" && ongletActif !== "variete") return;
   filtresTops.replaceChildren();
 
   if (ongletActif === "annee") {
@@ -873,14 +1067,292 @@ function rendreTops() {
   chargerTopsSpotify();
 }
 
-document.querySelectorAll(".onglet-btn").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    ongletActif = btn.dataset.onglet;
-    document.querySelectorAll(".onglet-btn").forEach((b) => {
-      b.classList.toggle("actif", b === btn);
-    });
-    rendreTops();
+function rendreCarteAvis(a, options = {}) {
+  const card = creer("article");
+  card.className = "avis-carte";
+
+  if (a.album_cover) {
+    const img = creer("img");
+    img.src = a.album_cover;
+    img.alt = "Pochette de " + a.album_title;
+    card.append(img);
+  }
+
+  const corps = creer("div");
+  corps.className = "avis-corps";
+
+  const entete = creer("div");
+  entete.className = "avis-entete";
+
+  const gauche = creer("div");
+  const profilAuteur = profilsMap[a.user_id];
+  const h = creer("span", profilAuteur?.handle ? "@" + profilAuteur.handle : "@membre");
+  h.className = "avis-handle";
+  const alb = creer("span", " · " + a.album_title + " (" + a.album_artist + ")" + (a.genre ? " · " + a.genre : ""));
+  alb.className = "avis-album";
+  gauche.append(h, alb);
+
+  const n = creer("span");
+  n.className = "avis-note";
+  const etoiles = creer("span", rendreEtoilesTexte(Number(a.note)));
+  etoiles.className = "etoiles";
+  n.append(etoiles, creer("span", a.note + "/5"));
+
+  entete.append(gauche, n);
+
+  const txt = creer("p", a.commentaire);
+  txt.className = "avis-texte";
+
+  const actions = creer("div");
+  actions.className = "avis-actions";
+
+  const nbLikes = likesParAvis[a.id] || 0;
+  const estLike = likesUtilisateur.has(a.id);
+  const btnLike = creer("button", (estLike ? "♥ Liké" : "♡ Like") + (nbLikes ? " · " + nbLikes : ""));
+  btnLike.type = "button";
+  btnLike.className = "secondaire petit like-btn" + (estLike ? " actif" : "");
+  btnLike.addEventListener("click", () => basculerLike(a.id));
+  actions.append(btnLike);
+
+  if (!options.masquerSuivi && utilisateurActuel && a.user_id !== utilisateurActuel.id) {
+    const suit = abonnementsIds.has(a.user_id);
+    const btnFollow = creer("button", suit ? "Abonné ✓" : "+ Suivre");
+    btnFollow.type = "button";
+    btnFollow.className = suit ? "petit" : "secondaire petit";
+    btnFollow.addEventListener("click", () => basculerSuivi(a.user_id));
+    actions.append(btnFollow);
+  }
+
+  corps.append(entete, txt, actions);
+  card.append(corps);
+  return card;
+}
+
+function rendreFilAvis() {
+  if (!tousLesAvis.length) {
+    const p = creer("p", "Aucun avis pour l'instant. Clique sur un album pour poster le premier.");
+    p.style.color = "var(--discret)";
+    filAvis.replaceChildren(p);
+    return;
+  }
+  filAvis.replaceChildren(...tousLesAvis.slice(0, 40).map((a) => rendreCarteAvis(a)));
+}
+
+function rendreListeUtilisateurs(ids) {
+  const wrap = creer("div");
+  wrap.className = "liste-suivis";
+  if (!ids.length) {
+    const p = creer("p", "Aucun profil dans cette liste pour le moment.");
+    p.style.color = "var(--discret)";
+    wrap.append(p);
+    return wrap;
+  }
+
+  ids.forEach((id) => {
+    const p = profilsMap[id] || { id, handle: "membre", avatar_url: "" };
+    const carte = creer("div");
+    carte.className = "suivi-carte";
+
+    const ident = creer("div");
+    ident.className = "suivi-identite";
+    const img = creer("img");
+    img.src = p.avatar_url || AVATAR_DEFAUT;
+    img.alt = "Avatar de @" + p.handle;
+    ident.append(img, creer("strong", "@" + p.handle));
+
+    carte.append(ident);
+    if (utilisateurActuel && id !== utilisateurActuel.id) {
+      const suit = abonnementsIds.has(id);
+      const btn = creer("button", suit ? "Abonné ✓" : "Suivre");
+      btn.type = "button";
+      btn.className = suit ? "petit" : "secondaire petit";
+      btn.addEventListener("click", () => basculerSuivi(id));
+      carte.append(btn);
+    }
+    wrap.append(carte);
   });
+  return wrap;
+}
+
+function rendreProfil() {
+  profilCarte.replaceChildren();
+
+  if (!utilisateurActuel) {
+    const p = creer("p", "Connecte-toi pour accéder à ton profil, ta photo de profil, tes abonnements et tes commentaires likés.");
+    p.style.color = "var(--discret)";
+    const btn = creer("button", "Se connecter");
+    btn.type = "button";
+    btn.addEventListener("click", () => {
+      setModeAuth(false);
+      modalAuth.showModal();
+    });
+    profilCarte.append(p, btn);
+    return;
+  }
+
+  const mesAvis = tousLesAvis.filter((a) => a.user_id === utilisateurActuel.id);
+  const avisLikes = tousLesAvis.filter((a) => likesUtilisateur.has(a.id));
+
+  const entete = creer("div");
+  entete.className = "profil-entete";
+  const avatar = creer("img");
+  avatar.className = "profil-avatar";
+  avatar.src = profilActuel?.avatar_url || AVATAR_DEFAUT;
+  avatar.alt = "Photo de profil";
+
+  const infos = creer("div");
+  infos.append(
+    creer("h2", profilActuel?.handle ? "@" + profilActuel.handle : "@membre"),
+    creer("p", mesAvis.length + " avis publiés · " + avisLikes.length + " commentaires likés")
+  );
+  infos.lastChild.style.color = "var(--discret)";
+  entete.append(avatar, infos);
+
+  const avatarForm = creer("form");
+  avatarForm.className = "avatar-form";
+  const inputUrl = creer("input");
+  inputUrl.type = "url";
+  inputUrl.placeholder = "URL de ta photo de profil (https://...)";
+  inputUrl.value = profilActuel?.avatar_url?.startsWith("http") ? profilActuel.avatar_url : "";
+
+  const inputFichier = creer("input");
+  inputFichier.type = "file";
+  inputFichier.accept = "image/*";
+  inputFichier.setAttribute("aria-label", "Importer une photo de profil");
+
+  const btnSaveAvatar = creer("button", "Enregistrer la photo");
+  btnSaveAvatar.type = "submit";
+  const msgAvatar = creer("span");
+  msgAvatar.className = "info";
+
+  async function sauvegarderAvatar(valeur) {
+    const { error } = await supabase
+      .from("profils")
+      .upsert({ id: utilisateurActuel.id, handle: profilActuel?.handle || null, avatar_url: valeur }, { onConflict: "id" });
+    if (error) {
+      msgAvatar.className = "erreur";
+      msgAvatar.textContent = "Erreur : " + error.message;
+      return;
+    }
+    profilActuel = { ...(profilActuel || { id: utilisateurActuel.id }), avatar_url: valeur };
+    profilsMap[utilisateurActuel.id] = profilActuel;
+    msgAvatar.className = "info";
+    msgAvatar.textContent = "Photo de profil mise à jour.";
+    rendreCompte();
+    rendreProfil();
+  }
+
+  inputFichier.addEventListener("change", () => {
+    const fichier = inputFichier.files?.[0];
+    if (!fichier) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") sauvegarderAvatar(reader.result);
+    };
+    reader.readAsDataURL(fichier);
+  });
+
+  avatarForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const url = inputUrl.value.trim();
+    if (!url) return;
+    await sauvegarderAvatar(url);
+  });
+
+  avatarForm.append(inputUrl, inputFichier, btnSaveAvatar, msgAvatar);
+
+  const cases = creer("div");
+  cases.className = "profil-stats-cases";
+
+  function creerCase(titre, valeur, cle) {
+    const btn = creer("button");
+    btn.type = "button";
+    btn.className = "case-stat" + (sousVueProfil === cle ? " actif" : "");
+    btn.append(creer("strong", String(valeur)), creer("span", titre));
+    btn.addEventListener("click", () => {
+      sousVueProfil = cle;
+      rendreProfil();
+    });
+    return btn;
+  }
+
+  cases.append(
+    creerCase("Abonnements", abonnementsIds.size, "abonnements"),
+    creerCase("Abonnés", abonnesIds.size, "abonnes"),
+    creerCase("Mes commentaires", mesAvis.length, "commentaires"),
+    creerCase("Commentaires likés", avisLikes.length, "likes")
+  );
+
+  const zoneDetail = creer("div");
+  if (sousVueProfil === "abonnements") {
+    zoneDetail.append(creer("h3", "Mes abonnements"), rendreListeUtilisateurs([...abonnementsIds]));
+  } else if (sousVueProfil === "abonnes") {
+    zoneDetail.append(creer("h3", "Mes abonnés"), rendreListeUtilisateurs([...abonnesIds]));
+  } else if (sousVueProfil === "likes") {
+    zoneDetail.append(creer("h3", "Commentaires que j'ai likés"));
+    const listeLikes = creer("div");
+    listeLikes.className = "fil-avis";
+    if (!avisLikes.length) {
+      listeLikes.append(creer("p", "Aucun commentaire liké pour le moment."));
+    } else {
+      avisLikes.forEach((a) => listeLikes.append(rendreCarteAvis(a)));
+    }
+    zoneDetail.append(listeLikes);
+  } else {
+    zoneDetail.append(creer("h3", "Tous mes commentaires"));
+    const listeMes = creer("div");
+    listeMes.className = "fil-avis";
+    if (!mesAvis.length) {
+      listeMes.append(creer("p", "Tu n'as pas encore publié de commentaire."));
+    } else {
+      mesAvis.forEach((a) => listeMes.append(rendreCarteAvis(a, { masquerSuivi: true })));
+    }
+    zoneDetail.append(listeMes);
+  }
+  zoneDetail.querySelector("h3").className = "sous-titre";
+
+  const grilleApercu = creer("div");
+  grilleApercu.className = "profil-grid-avis";
+
+  const colDerniers = creer("div");
+  colDerniers.className = "profil-colonne";
+  colDerniers.append(creer("h3", "Aperçu : derniers commentaires laissés"));
+  colDerniers.lastChild.className = "sous-titre";
+  if (!mesAvis.length) {
+    colDerniers.append(creer("p", "Aucun commentaire récent."));
+  } else {
+    mesAvis.slice(0, 3).forEach((a) => colDerniers.append(rendreCarteAvis(a, { masquerSuivi: true })));
+  }
+
+  const colLikes = creer("div");
+  colLikes.className = "profil-colonne";
+  colLikes.append(creer("h3", "Aperçu : commentaires likés"));
+  colLikes.lastChild.className = "sous-titre";
+  if (!avisLikes.length) {
+    colLikes.append(creer("p", "Aucun commentaire liké."));
+  } else {
+    avisLikes.slice(0, 3).forEach((a) => colLikes.append(rendreCarteAvis(a)));
+  }
+
+  grilleApercu.append(colDerniers, colLikes);
+  profilCarte.append(entete, avatarForm, cases, zoneDetail, grilleApercu);
+}
+
+function changerOnglet(onglet) {
+  ongletActif = onglet;
+  document.querySelectorAll(".onglet-btn").forEach((b) => {
+    b.classList.toggle("actif", b.dataset.onglet === onglet);
+  });
+  vueCatalogue.hidden = onglet !== "catalogue";
+  vueTops.hidden = onglet !== "annee" && onglet !== "variete";
+  vueProfil.hidden = onglet !== "profil";
+
+  if (onglet === "annee" || onglet === "variete") rendreTops();
+  if (onglet === "profil") rendreProfil();
+}
+
+document.querySelectorAll(".onglet-btn").forEach((btn) => {
+  btn.addEventListener("click", () => changerOnglet(btn.dataset.onglet));
 });
 
 async function chargerAvis() {
@@ -906,66 +1378,25 @@ async function chargerAvis() {
   for (const [k, v] of Object.entries(cumul)) {
     statsNotes[k] = { moyenne: v.sum / v.count, count: v.count };
   }
-  if (albumsAffiches.length) rendreAlbums();
-  if (ongletActif !== "catalogue") afficherListeTops();
-
-  if (!tousLesAvis.length) {
-    const p = creer("p", "Aucun avis pour l'instant. Clique sur un album pour poster le premier.");
-    p.style.color = "var(--discret)";
-    filAvis.replaceChildren(p);
-    return;
-  }
 
   const userIds = [...new Set(tousLesAvis.map((a) => a.user_id))];
-  const { data: profils } = await supabase
-    .from("profils")
-    .select("id, handle")
-    .in("id", userIds);
+  if (userIds.length) {
+    const { data: profils } = await supabase
+      .from("profils")
+      .select("id, handle, avatar_url")
+      .in("id", userIds);
 
-  const mapHandles = {};
-  for (const p of (profils || [])) {
-    mapHandles[p.id] = p.handle;
+    for (const p of (profils || [])) {
+      profilsMap[p.id] = p;
+    }
   }
 
-  filAvis.replaceChildren(...tousLesAvis.slice(0, 40).map((a) => {
-    const card = creer("article");
-    card.className = "avis-carte";
+  await chargerSocial();
 
-    if (a.album_cover) {
-      const img = creer("img");
-      img.src = a.album_cover;
-      img.alt = "Pochette de " + a.album_title;
-      card.append(img);
-    }
-
-    const corps = creer("div");
-    corps.className = "avis-corps";
-
-    const entete = creer("div");
-    entete.className = "avis-entete";
-
-    const gauche = creer("div");
-    const h = creer("span", mapHandles[a.user_id] ? "@" + mapHandles[a.user_id] : "@membre");
-    h.className = "avis-handle";
-    const alb = creer("span", " · " + a.album_title + " (" + a.album_artist + ")" + (a.genre ? " · " + a.genre : ""));
-    alb.className = "avis-album";
-    gauche.append(h, alb);
-
-    const n = creer("span");
-    n.className = "avis-note";
-    const etoiles = creer("span", rendreEtoilesTexte(Number(a.note)));
-    etoiles.className = "etoiles";
-    n.append(etoiles, creer("span", a.note + "/5"));
-
-    entete.append(gauche, n);
-
-    const txt = creer("p", a.commentaire);
-    txt.className = "avis-texte";
-
-    corps.append(entete, txt);
-    card.append(corps);
-    return card;
-  }));
+  if (albumsAffiches.length) rendreAlbums();
+  if (ongletActif === "annee" || ongletActif === "variete") afficherListeTops();
+  rendreFilAvis();
+  rendreProfil();
 }
 
 document.getElementById("fermer-auth").addEventListener("click", () => modalAuth.close());
@@ -1047,15 +1478,17 @@ formHandle.addEventListener("submit", async (e) => {
 
   const { error } = await supabase
     .from("profils")
-    .upsert({ id: utilisateurActuel.id, handle }, { onConflict: "id" });
+    .upsert({ id: utilisateurActuel.id, handle, avatar_url: profilActuel?.avatar_url || null }, { onConflict: "id" });
 
   if (error) {
     handleErreur.textContent = "Enregistrement impossible : " + error.message;
     return;
   }
 
-  profilActuel = { id: utilisateurActuel.id, handle };
+  profilActuel = { id: utilisateurActuel.id, handle, avatar_url: profilActuel?.avatar_url || null };
+  profilsMap[utilisateurActuel.id] = profilActuel;
   rendreCompte();
+  rendreProfil();
   modalHandle.close();
   await chargerAvis();
 });
@@ -1106,7 +1539,7 @@ async function charger(q = "") {
     const data = await res.json();
     albumsAffiches = Array.isArray(data) ? data : [];
     rendreAlbums();
-    if (ongletActif !== "catalogue") rendreTops();
+    if (ongletActif === "annee" || ongletActif === "variete") rendreTops();
     message.textContent = albumsAffiches.length ? "" : "Aucun album trouvé. Essayez un autre artiste.";
   } catch {
     message.textContent = "Impossible de charger les albums. Réessayez dans une minute.";
