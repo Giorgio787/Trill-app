@@ -47,7 +47,18 @@ async function getSpotifyToken() {
   return cacheToken.token;
 }
 
-async function chercherSpotify(token, q, limit = 10, offset = 0) {
+function formaterAlbum(item) {
+  return {
+    title: item.name || "",
+    artist: item.artists?.map((a) => a.name).join(", ") || "",
+    year: item.release_date ? String(item.release_date).slice(0, 4) : "",
+    cover: item.images?.[0]?.url || item.images?.[1]?.url || "",
+    link: item.external_urls?.spotify || "",
+    genre: ""
+  };
+}
+
+async function chercherAlbums(token, q, limit = 10, offset = 0) {
   const safeLimit = Math.min(10, Math.max(1, Number(limit) || 10));
   const url = `https://api.spotify.com/v1/search?q=${encodeURIComponent(q)}&type=album&market=FR&limit=${safeLimit}&offset=${offset}`;
   const res = await fetch(url, {
@@ -55,19 +66,31 @@ async function chercherSpotify(token, q, limit = 10, offset = 0) {
   });
   if (!res.ok) {
     const txt = await res.text();
-    throw new Error(`Erreur recherche Spotify (${res.status}): ${txt}`);
+    throw new Error(`Erreur recherche album (${res.status}): ${txt}`);
   }
   const data = await res.json();
-  const items = data?.albums?.items || [];
+  return (data?.albums?.items || []).map(formaterAlbum);
+}
 
-  return items.map((item) => ({
-    title: item.name || "",
-    artist: item.artists?.map((a) => a.name).join(", ") || "",
-    year: item.release_date ? String(item.release_date).slice(0, 4) : "",
-    cover: item.images?.[0]?.url || item.images?.[1]?.url || "",
-    link: item.external_urls?.spotify || "",
-    genre: ""
-  }));
+async function chercherArtisteEtAlbums(token, q) {
+  const urlArtiste = `https://api.spotify.com/v1/search?q=${encodeURIComponent(q)}&type=artist&limit=1`;
+  const resArtiste = await fetch(urlArtiste, {
+    headers: { Authorization: `Bearer ${token}` }
+  });
+  if (!resArtiste.ok) return [];
+
+  const dataArtiste = await resArtiste.json();
+  const artiste = dataArtiste?.artists?.items?.[0];
+  if (!artiste?.id) return [];
+
+  const urlAlbums = `https://api.spotify.com/v1/artists/${artiste.id}/albums?include_groups=album&market=FR&limit=10`;
+  const resAlbums = await fetch(urlAlbums, {
+    headers: { Authorization: `Bearer ${token}` }
+  });
+  if (!resAlbums.ok) return [];
+
+  const dataAlbums = await resAlbums.json();
+  return (dataAlbums?.items || []).map(formaterAlbum);
 }
 
 export default async function handler(req, res) {
@@ -77,15 +100,15 @@ export default async function handler(req, res) {
 
     let albums = [];
     if (q) {
-      const [page1, page2] = await Promise.all([
-        chercherSpotify(token, q, 10, 0),
-        chercherSpotify(token, q, 10, 10)
+      const [parArtiste, parAlbum] = await Promise.all([
+        chercherArtisteEtAlbums(token, q),
+        chercherAlbums(token, q, 10, 0)
       ]);
-      albums = [...page1, ...page2];
+      albums = [...parArtiste, ...parAlbum];
     } else {
       const results = await Promise.all(
         NOTABLE_US_ALBUMS.map(({ artist, album }) =>
-          chercherSpotify(token, `album:${album} artist:${artist}`, 1, 0)
+          chercherAlbums(token, `album:${album} artist:${artist}`, 1, 0)
         )
       );
       albums = results.flat();
