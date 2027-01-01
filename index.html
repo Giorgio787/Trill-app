@@ -469,8 +469,9 @@ let noteApercu = 0;
 let statsNotes = {};
 let albumsAffiches = [];
 let tousLesAvis = [];
+let albumsTopsSpotify = [];
 let ongletActif = "catalogue";
-let filtreAnnee = "toutes";
+let filtreAnnee = "2026";
 let filtreGenre = "hiphop";
 
 function creer(balise, texte) {
@@ -663,9 +664,9 @@ function rendreAlbums() {
 }
 
 function extraireAnnee(albumKey, avisItem) {
+  if (avisItem?.album_year) return String(avisItem.album_year);
   const matchCatalogue = albumsAffiches.find((a) => cleAlbum(a) === albumKey);
   if (matchCatalogue?.year) return String(matchCatalogue.year);
-  if (avisItem?.album_year) return String(avisItem.album_year);
   return "";
 }
 
@@ -710,6 +711,108 @@ function ajouterChip(label, valeur, actif, onClick) {
   filtresTops.append(btn);
 }
 
+async function chargerTopsSpotify() {
+  listeTops.replaceChildren(creer("p", "Chargement du top…"));
+  try {
+    const params = new URLSearchParams();
+    if (ongletActif === "annee") {
+      params.set("year", filtreAnnee);
+    } else if (ongletActif === "variete") {
+      params.set("genre", filtreGenre);
+    }
+    const res = await fetch("/api/albums?" + params.toString());
+    if (!res.ok) throw new Error();
+    const data = await res.json();
+    albumsTopsSpotify = Array.isArray(data) ? data : [];
+  } catch {
+    albumsTopsSpotify = [];
+  }
+  afficherListeTops();
+}
+
+function afficherListeTops() {
+  const classement = construireClassement(ongletActif);
+  const clesDeja = new Set(classement.map((c) => c.key));
+
+  const ajoutsSpotify = albumsTopsSpotify
+    .filter((a) => !clesDeja.has(cleAlbum(a)))
+    .map((a) => ({
+      key: cleAlbum(a),
+      title: a.title,
+      artist: a.artist,
+      cover: a.cover || "",
+      year: a.year || (ongletActif === "annee" ? filtreAnnee : ""),
+      genre: ongletActif === "variete" && filtreGenre !== "tous" && filtreGenre !== "hiphop"
+        ? filtreGenre
+        : (a.genre || "Hip-hop"),
+      moyenne: 0,
+      count: 0
+    }));
+
+  const listeFinale = [...classement, ...ajoutsSpotify];
+  if (!listeFinale.length) {
+    const p = creer("p", "Aucun album trouvé pour cette sélection.");
+    p.style.color = "var(--discret)";
+    listeTops.replaceChildren(p);
+    return;
+  }
+
+  listeTops.replaceChildren(...listeFinale.map((item, idx) => {
+    const carte = creer("article");
+    carte.className = "top-carte";
+
+    const rang = creer("div", "#" + (idx + 1));
+    rang.className = "top-rang";
+
+    const infos = creer("div");
+    infos.className = "top-infos";
+    const titre = creer("div", item.title);
+    titre.className = "top-titre";
+    const details = [item.artist, item.year, item.genre].filter(Boolean).join(" · ");
+    const sous = creer("div", details);
+    sous.className = "top-sous";
+    infos.append(titre, sous);
+
+    const score = creer("div");
+    score.className = "top-score";
+    if (item.count > 0) {
+      const etoiles = creer("div", rendreEtoilesTexte(item.moyenne));
+      etoiles.className = "etoiles";
+      const count = creer("div", item.moyenne.toFixed(1).replace(".", ",") + "/5 · " + item.count + " avis");
+      count.className = "top-count";
+      score.append(etoiles, count);
+    } else {
+      const count = creer("div", "☆ Noter");
+      count.className = "top-count";
+      score.append(count);
+    }
+
+    if (item.cover) {
+      const img = creer("img");
+      img.src = item.cover;
+      img.alt = "Pochette de " + item.title;
+      carte.append(rang, img, infos, score);
+    } else {
+      carte.append(rang, infos, score);
+    }
+
+    carte.addEventListener("click", () => {
+      const catalogueMatch = albumsAffiches.find((a) => cleAlbum(a) === item.key)
+        || albumsTopsSpotify.find((a) => cleAlbum(a) === item.key);
+      ouvrirModalAvis(catalogueMatch || {
+        title: item.title,
+        artist: item.artist,
+        year: item.year,
+        cover: item.cover,
+        genre: item.genre,
+        link: item.key.startsWith("http") ? item.key : "#"
+      });
+    });
+
+    return carte;
+  }));
+}
+
 function rendreTops() {
   if (ongletActif === "catalogue") {
     vueCatalogue.hidden = false;
@@ -722,22 +825,25 @@ function rendreTops() {
   filtresTops.replaceChildren();
 
   if (ongletActif === "annee") {
-    const annees = [...new Set(
-      tousLesAvis
-        .map((a) => extraireAnnee(a.album_key, a))
-        .filter(Boolean)
-    )].sort((a, b) => Number(b) - Number(a));
+    const label = creer("label", "Choisir une année : ");
+    label.style.color = "var(--discret)";
+    label.style.fontWeight = "600";
+    label.setAttribute("for", "select-annee");
 
-    ajouterChip("Toutes les années", "toutes", filtreAnnee === "toutes", (v) => {
-      filtreAnnee = v;
-      rendreTops();
+    const select = creer("select");
+    select.id = "select-annee";
+    for (let y = 2027; y >= 1990; y--) {
+      const opt = creer("option", String(y));
+      opt.value = String(y);
+      if (String(y) === filtreAnnee) opt.selected = true;
+      select.append(opt);
+    }
+    select.addEventListener("change", () => {
+      filtreAnnee = select.value;
+      chargerTopsSpotify();
     });
-    annees.forEach((opt) => {
-      ajouterChip(opt, opt, filtreAnnee === opt, (v) => {
-        filtreAnnee = v;
-        rendreTops();
-      });
-    });
+
+    filtresTops.append(label, select);
   } else {
     ajouterChip("Hip-hop (principal)", "hiphop", filtreGenre === "hiphop", (v) => {
       filtreGenre = v;
@@ -764,61 +870,7 @@ function rendreTops() {
     });
   }
 
-  const classement = construireClassement(ongletActif);
-  if (!classement.length) {
-    const p = creer("p", "Pas encore d'albums notés dans cette catégorie. Clique sur un album pour voter.");
-    p.style.color = "var(--discret)";
-    listeTops.replaceChildren(p);
-    return;
-  }
-
-  listeTops.replaceChildren(...classement.map((item, idx) => {
-    const carte = creer("article");
-    carte.className = "top-carte";
-
-    const rang = creer("div", "#" + (idx + 1));
-    rang.className = "top-rang";
-
-    const infos = creer("div");
-    infos.className = "top-infos";
-    const titre = creer("div", item.title);
-    titre.className = "top-titre";
-    const details = [item.artist, item.year, item.genre].filter(Boolean).join(" · ");
-    const sous = creer("div", details);
-    sous.className = "top-sous";
-    infos.append(titre, sous);
-
-    const score = creer("div");
-    score.className = "top-score";
-    const etoiles = creer("div", rendreEtoilesTexte(item.moyenne));
-    etoiles.className = "etoiles";
-    const count = creer("div", item.moyenne.toFixed(1).replace(".", ",") + "/5 · " + item.count + " avis");
-    count.className = "top-count";
-    score.append(etoiles, count);
-
-    if (item.cover) {
-      const img = creer("img");
-      img.src = item.cover;
-      img.alt = "Pochette de " + item.title;
-      carte.append(rang, img, infos, score);
-    } else {
-      carte.append(rang, infos, score);
-    }
-
-    carte.addEventListener("click", () => {
-      const catalogueMatch = albumsAffiches.find((a) => cleAlbum(a) === item.key);
-      ouvrirModalAvis(catalogueMatch || {
-        title: item.title,
-        artist: item.artist,
-        year: item.year,
-        cover: item.cover,
-        genre: item.genre,
-        link: item.key.startsWith("http") ? item.key : "#"
-      });
-    });
-
-    return carte;
-  }));
+  chargerTopsSpotify();
 }
 
 document.querySelectorAll(".onglet-btn").forEach((btn) => {
@@ -855,7 +907,7 @@ async function chargerAvis() {
     statsNotes[k] = { moyenne: v.sum / v.count, count: v.count };
   }
   if (albumsAffiches.length) rendreAlbums();
-  rendreTops();
+  if (ongletActif !== "catalogue") afficherListeTops();
 
   if (!tousLesAvis.length) {
     const p = creer("p", "Aucun avis pour l'instant. Clique sur un album pour poster le premier.");
@@ -1051,9 +1103,10 @@ async function charger(q = "") {
   try {
     const res = await fetch("/api/albums?q=" + encodeURIComponent(q));
     if (!res.ok) throw new Error();
-    albumsAffiches = await res.json();
+    const data = await res.json();
+    albumsAffiches = Array.isArray(data) ? data : [];
     rendreAlbums();
-    rendreTops();
+    if (ongletActif !== "catalogue") rendreTops();
     message.textContent = albumsAffiches.length ? "" : "Aucun album trouvé. Essayez un autre artiste.";
   } catch {
     message.textContent = "Impossible de charger les albums. Réessayez dans une minute.";
