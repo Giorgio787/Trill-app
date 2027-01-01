@@ -52,14 +52,14 @@ h2.section-titre { font-size: 1.25rem; font-weight: 800; margin: 32px 0 14px; }
 }
 header p { margin: 8px 0 20px; color: var(--discret); }
 form.recherche { display: flex; gap: 8px; max-width: 480px; }
-input, button, textarea, select {
+input, button, textarea {
   font: inherit;
   border-radius: 10px;
   border: 0;
   padding: 11px 14px;
   min-height: 44px;
 }
-input, textarea, select {
+input, textarea {
   background: var(--fond);
   color: var(--texte);
   border: 1px solid rgba(241, 239, 248, 0.12);
@@ -101,11 +101,47 @@ ul.albums img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 
 ul.albums strong { display: block; font-size: 0.96rem; line-height: 1.25; }
 ul.albums span.meta { display: block; color: var(--discret); font-size: 0.85rem; }
 .album-note-badge {
-  display: inline-block;
+  display: flex;
+  align-items: center;
+  gap: 6px;
   margin-top: auto;
   font-size: 0.82rem;
   font-weight: 700;
   color: var(--violet);
+}
+
+.etoiles {
+  display: inline-flex;
+  gap: 2px;
+  color: var(--violet);
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+.etoiles-picker {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.etoile-btn {
+  background: transparent;
+  border: 1px solid rgba(241, 239, 248, 0.14);
+  color: var(--discret);
+  font-size: 1.45rem;
+  line-height: 1;
+  padding: 6px 10px;
+  min-height: 44px;
+  border-radius: 10px;
+}
+.etoile-btn.active {
+  color: var(--violet);
+  border-color: rgba(154, 137, 224, 0.55);
+  background: rgba(154, 137, 224, 0.14);
+}
+.etoile-label {
+  margin-left: 6px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--texte);
 }
 
 .fil-avis { display: grid; gap: 12px; }
@@ -123,7 +159,7 @@ ul.albums span.meta { display: block; color: var(--discret); font-size: 0.85rem;
 .avis-entete { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
 .avis-handle { font-weight: 800; color: var(--violet); font-size: 0.94rem; }
 .avis-album { color: var(--discret); font-size: 0.85rem; }
-.avis-note { font-weight: 800; font-size: 0.92rem; }
+.avis-note { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; font-size: 0.9rem; }
 .avis-texte { margin-top: 6px; font-size: 0.95rem; line-height: 1.45; white-space: pre-wrap; word-break: break-word; }
 
 :focus-visible { outline: 3px solid var(--violet); outline-offset: 2px; }
@@ -160,7 +196,7 @@ dialog::backdrop { background: rgba(10, 10, 16, 0.72); }
         <button type="button" id="btn-ouvrir-auth">Se connecter</button>
       </div>
     </div>
-    <p>Notez les albums, défendez votre avis.</p>
+    <p>Notez les albums sur 5 étoiles, défendez votre avis.</p>
     <form class="recherche" id="recherche">
       <input id="q" placeholder="Artiste ou album" aria-label="Artiste ou album">
       <button type="submit">Chercher</button>
@@ -227,19 +263,17 @@ dialog::backdrop { background: rgba(10, 10, 16, 0.72); }
     </div>
   </div>
   <form class="modal-form" id="form-avis">
-    <label for="avis-note" style="font-size:0.92rem;color:var(--discret);">Ta note (sur 10)</label>
-    <select id="avis-note" required>
-      <option value="10">10 / 10 — Classique</option>
-      <option value="9">9 / 10 — Exceptionnel</option>
-      <option value="8" selected>8 / 10 — Très bon</option>
-      <option value="7">7 / 10 — Bon</option>
-      <option value="6">6 / 10 — Correct</option>
-      <option value="5">5 / 10 — Moyen</option>
-      <option value="4">4 / 10 — Décevant</option>
-      <option value="3">3 / 10 — Faible</option>
-      <option value="2">2 / 10 — Mauvais</option>
-      <option value="1">1 / 10 — À éviter</option>
-    </select>
+    <div>
+      <span style="display:block;font-size:0.92rem;color:var(--discret);margin-bottom:6px;">Ta note (sur 5 étoiles)</span>
+      <div class="etoiles-picker" id="etoiles-picker" role="radiogroup" aria-label="Note sur 5 étoiles">
+        <button type="button" class="etoile-btn" data-valeur="1" aria-label="1 étoile">★</button>
+        <button type="button" class="etoile-btn" data-valeur="2" aria-label="2 étoiles">★</button>
+        <button type="button" class="etoile-btn" data-valeur="3" aria-label="3 étoiles">★</button>
+        <button type="button" class="etoile-btn" data-valeur="4" aria-label="4 étoiles">★</button>
+        <button type="button" class="etoile-btn" data-valeur="5" aria-label="5 étoiles">★</button>
+        <span class="etoile-label" id="etoile-label">4 / 5</span>
+      </div>
+    </div>
     <textarea id="avis-commentaire" maxlength="500" placeholder="Ton avis en quelques lignes (500 caractères max.)" required></textarea>
     <p class="erreur" id="avis-erreur" role="alert"></p>
     <button type="submit">Publier mon avis</button>
@@ -277,14 +311,17 @@ const handleErreur = document.getElementById("handle-erreur");
 
 const modalAvis = document.getElementById("modal-avis");
 const formAvis = document.getElementById("form-avis");
-const avisNote = document.getElementById("avis-note");
 const avisCommentaire = document.getElementById("avis-commentaire");
 const avisErreur = document.getElementById("avis-erreur");
+const etoileBtns = [...document.querySelectorAll(".etoile-btn")];
+const etoileLabel = document.getElementById("etoile-label");
 
 let modeInscription = false;
 let utilisateurActuel = null;
 let profilActuel = null;
 let albumSelectionne = null;
+let noteChoisie = 4;
+let noteApercu = 0;
 let statsNotes = {};
 let albumsAffiches = [];
 
@@ -301,6 +338,39 @@ function nettoyerHandle(val) {
 function cleAlbum(a) {
   return (a.link || (a.artist + "::" + a.title)).toLowerCase().trim();
 }
+
+function rendreEtoilesTexte(noteArrondie) {
+  const pleines = Math.max(0, Math.min(5, Math.round(noteArrondie)));
+  return "★".repeat(pleines) + "☆".repeat(5 - pleines);
+}
+
+function majPickerEtoiles() {
+  const active = noteApercu || noteChoisie;
+  etoileBtns.forEach((btn) => {
+    const val = Number(btn.dataset.valeur);
+    btn.classList.toggle("active", val <= active);
+    btn.setAttribute("aria-checked", String(val === noteChoisie));
+  });
+  etoileLabel.textContent = noteChoisie + " / 5";
+}
+
+etoileBtns.forEach((btn) => {
+  const val = Number(btn.dataset.valeur);
+  btn.addEventListener("click", () => {
+    noteChoisie = val;
+    noteApercu = 0;
+    majPickerEtoiles();
+  });
+  btn.addEventListener("mouseenter", () => {
+    noteApercu = val;
+    majPickerEtoiles();
+  });
+});
+
+document.getElementById("etoiles-picker").addEventListener("mouseleave", () => {
+  noteApercu = 0;
+  majPickerEtoiles();
+});
 
 function setModeAuth(inscription) {
   modeInscription = inscription;
@@ -396,7 +466,9 @@ function ouvrirModalAvis(album) {
   document.getElementById("avis-artiste").textContent = album.artist + (album.year ? ", " + album.year : "");
   const lien = document.getElementById("avis-lien");
   lien.href = album.link || "#";
-  avisNote.value = "8";
+  noteChoisie = 4;
+  noteApercu = 0;
+  majPickerEtoiles();
   avisCommentaire.value = "";
   modalAvis.showModal();
 }
@@ -418,11 +490,16 @@ function rendreAlbums() {
     meta.className = "meta";
 
     const stat = statsNotes[cleAlbum(a)];
-    const badge = creer(
-      "span",
-      stat ? (stat.moyenne.toFixed(1).replace(".", ",") + "/10 (" + stat.count + ")") : "Noter cet album"
-    );
+    const badge = creer("span");
     badge.className = "album-note-badge";
+    if (stat) {
+      const etoiles = creer("span", rendreEtoilesTexte(stat.moyenne));
+      etoiles.className = "etoiles";
+      const texte = creer("span", stat.moyenne.toFixed(1).replace(".", ",") + "/5 (" + stat.count + ")");
+      badge.append(etoiles, texte);
+    } else {
+      badge.textContent = "☆ Noter sur 5";
+    }
 
     li.append(img, titre, meta, badge);
     li.addEventListener("click", () => ouvrirModalAvis(a));
@@ -502,8 +579,11 @@ async function chargerAvis() {
     alb.className = "avis-album";
     gauche.append(h, alb);
 
-    const n = creer("span", a.note + "/10");
+    const n = creer("span");
     n.className = "avis-note";
+    const etoiles = creer("span", rendreEtoilesTexte(Number(a.note)));
+    etoiles.className = "etoiles";
+    n.append(etoiles, creer("span", a.note + "/5"));
 
     entete.append(gauche, n);
 
@@ -613,7 +693,7 @@ formAvis.addEventListener("submit", async (e) => {
   avisErreur.textContent = "";
   if (!utilisateurActuel || !albumSelectionne) return;
 
-  const note = Number(avisNote.value);
+  const note = Number(noteChoisie);
   const commentaire = avisCommentaire.value.trim();
   if (!commentaire) {
     avisErreur.textContent = "Écris au moins quelques mots pour ton avis.";
@@ -669,6 +749,7 @@ supabase.auth.onAuthStateChange((_event, newSession) => {
   chargerProfil(newSession?.user ?? null);
 });
 
+majPickerEtoiles();
 await Promise.all([charger(), chargerAvis()]);
 </script>
 </body>
