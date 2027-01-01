@@ -17,13 +17,11 @@ async function getSpotifyToken() {
   if (cacheToken.token && Date.now() < cacheToken.expireAt) {
     return cacheToken.token;
   }
-
   const clientId = process.env.SPOTIFY_CLIENT_ID;
   const clientSecret = process.env.SPOTIFY_CLIENT_SECRET;
   if (!clientId || !clientSecret) {
     throw new Error("Clés Spotify manquantes sur Vercel");
   }
-
   const auth = Buffer.from(`${clientId}:${clientSecret}`).toString("base64");
   const res = await fetch("https://accounts.spotify.com/api/token", {
     method: "POST",
@@ -33,12 +31,10 @@ async function getSpotifyToken() {
     },
     body: "grant_type=client_credentials"
   });
-
   if (!res.ok) {
     const txt = await res.text();
     throw new Error(`Erreur auth Spotify (${res.status}): ${txt}`);
   }
-
   const data = await res.json();
   cacheToken = {
     token: data.access_token,
@@ -78,7 +74,6 @@ async function chercherArtisteEtAlbums(token, q) {
     headers: { Authorization: `Bearer ${token}` }
   });
   if (!resArtiste.ok) return [];
-
   const dataArtiste = await resArtiste.json();
   const artiste = dataArtiste?.artists?.items?.[0];
   if (!artiste?.id) return [];
@@ -88,7 +83,6 @@ async function chercherArtisteEtAlbums(token, q) {
     headers: { Authorization: `Bearer ${token}` }
   });
   if (!resAlbums.ok) return [];
-
   const dataAlbums = await resAlbums.json();
   return (dataAlbums?.items || []).map(formaterAlbum);
 }
@@ -97,9 +91,25 @@ export default async function handler(req, res) {
   try {
     const token = await getSpotifyToken();
     const q = String(req.query?.q || "").trim();
+    const year = String(req.query?.year || "").trim();
+    const genre = String(req.query?.genre || "").trim();
 
     let albums = [];
-    if (q) {
+    if (year) {
+      const filtre = genre && genre !== "tous" ? `${genre} year:${year}` : `year:${year}`;
+      const [p1, p2] = await Promise.all([
+        chercherAlbums(token, filtre, 10, 0),
+        chercherAlbums(token, filtre, 10, 10)
+      ]);
+      albums = [...p1, ...p2];
+    } else if (genre && genre !== "tous") {
+      const requete = genre === "hiphop" ? "hip-hop rap" : genre;
+      const [p1, p2] = await Promise.all([
+        chercherAlbums(token, requete, 10, 0),
+        chercherAlbums(token, requete, 10, 10)
+      ]);
+      albums = [...p1, ...p2];
+    } else if (q) {
       const [parArtiste, parAlbum] = await Promise.all([
         chercherArtisteEtAlbums(token, q),
         chercherAlbums(token, q, 10, 0)
