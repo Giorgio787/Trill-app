@@ -477,30 +477,6 @@ dialog::backdrop { background: rgba(10, 10, 16, 0.72); }
         <span class="etoile-label" id="etoile-label">4 / 5</span>
       </div>
     </div>
-    <div>
-      <label for="avis-genre" style="display:block;font-size:0.92rem;color:var(--discret);margin-bottom:6px;">Genre / sous-genre</label>
-      <select id="avis-genre" style="width:100%;">
-        <optgroup label="Hip-hop &amp; sous-genres (principal)">
-          <option value="Rap FR">Rap FR</option>
-          <option value="Boom bap">Boom bap</option>
-          <option value="Trap">Trap</option>
-          <option value="Drill">Drill</option>
-          <option value="Cloud rap">Cloud rap</option>
-          <option value="Conscious / Jazz rap">Conscious / Jazz rap</option>
-          <option value="West Coast / G-Funk">West Coast / G-Funk</option>
-          <option value="Experimental / Alt">Experimental / Alt</option>
-        </optgroup>
-        <optgroup label="Autres styles musicaux">
-          <option value="R&amp;B / Soul">R&amp;B / Soul</option>
-          <option value="Afro / Amapiano">Afro / Amapiano</option>
-          <option value="Électro / House">Électro / House</option>
-          <option value="Rock / Indé">Rock / Indé</option>
-          <option value="Jazz / Funk">Jazz / Funk</option>
-          <option value="Pop">Pop</option>
-          <option value="Autre">Autre</option>
-        </optgroup>
-      </select>
-    </div>
     <textarea id="avis-commentaire" maxlength="500" placeholder="Ton avis en quelques lignes (500 caractères max.)" required></textarea>
     <p class="erreur" id="avis-erreur" role="alert"></p>
     <button type="submit">Publier mon avis</button>
@@ -523,7 +499,6 @@ const GENRES_AUTRES = [
   "R&B / Soul", "Afro / Amapiano", "Électro / House",
   "Rock / Indé", "Jazz / Funk", "Pop", "Autre"
 ];
-const TOUS_GENRES = [...GENRES_HIPHOP, ...GENRES_AUTRES];
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -555,7 +530,6 @@ const handleErreur = document.getElementById("handle-erreur");
 
 const modalAvis = document.getElementById("modal-avis");
 const formAvis = document.getElementById("form-avis");
-const avisGenre = document.getElementById("avis-genre");
 const avisCommentaire = document.getElementById("avis-commentaire");
 const avisErreur = document.getElementById("avis-erreur");
 const etoileBtns = [...document.querySelectorAll(".etoile-btn")];
@@ -822,7 +796,6 @@ function ouvrirModalAvis(album) {
   noteChoisie = 4;
   noteApercu = 0;
   majPickerEtoiles();
-  avisGenre.value = TOUS_GENRES.includes(album.genre) ? album.genre : "Rap FR";
   avisCommentaire.value = "";
   modalAvis.showModal();
 }
@@ -878,7 +851,7 @@ function construireClassement(mode) {
   const groupes = {};
   for (const item of tousLesAvis) {
     const year = extraireAnnee(item.album_key, item);
-    const genre = item.genre || "Rap FR";
+    const genre = item.genre || "Hip-hop";
 
     if (mode === "annee" && filtreAnnee !== "toutes" && year !== filtreAnnee) continue;
     if (mode === "variete") {
@@ -1088,7 +1061,7 @@ function rendreCarteAvis(a, options = {}) {
   const profilAuteur = profilsMap[a.user_id];
   const h = creer("span", profilAuteur?.handle ? "@" + profilAuteur.handle : "@membre");
   h.className = "avis-handle";
-  const alb = creer("span", " · " + a.album_title + " (" + a.album_artist + ")" + (a.genre ? " · " + a.genre : ""));
+  const alb = creer("span", " · " + a.album_title + " (" + a.album_artist + ")");
   alb.className = "avis-album";
   gauche.append(h, alb);
 
@@ -1499,7 +1472,7 @@ formAvis.addEventListener("submit", async (e) => {
   if (!utilisateurActuel || !albumSelectionne) return;
 
   const note = Number(noteChoisie);
-  const genre = avisGenre.value;
+  const genre = albumSelectionne.genre || "Hip-hop";
   const commentaire = avisCommentaire.value.trim();
   if (!commentaire) {
     avisErreur.textContent = "Écris au moins quelques mots pour ton avis.";
