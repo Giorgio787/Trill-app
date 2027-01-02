@@ -10,7 +10,7 @@ const NOTABLE_US_ALBUMS = [
   { artist: "Lil Baby", album: "My Turn" },
   { artist: "Juice WRLD", album: "Goodbye & Good Riddance" }
 ];
-
+CURATED_CATALOG 
 let cacheToken = { token: null, expireAt: 0 };
 
 async function getSpotifyToken() {
